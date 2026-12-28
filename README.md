@@ -7,7 +7,7 @@
 <h1 align="center">Seventeen years later, H.A.W.X is back.</h1>
 
 <p align="center">
-  Originally developed by Ubisoft Bucharest, the Xbox 360 aerial combat classic Tom Clancy’s H.A.W.X (2009) returns as a native PC experience. Take command of more than 50 aircraft and dogfight above real-world locations.
+  Originally developed by Ubisoft Bucharest, the Xbox 360 version of aerial combat classic Tom Clancy’s H.A.W.X (2009) returns as a native PC experience. Take command of aircraft & dogfight above real locations in the single player campaign, team up with 4 players in co-op, or dominate the skies in online multiplayer with RexLiveless integration.
 </p>
 
 ---
