@@ -103,7 +103,7 @@ These packs are optional and aren’t included with the recompilation. If you ha
 <h1 align="center">Recommended Installation via RecompLauncher</h1>
 
 <p align="center">
-Once released, search for <strong>Tom Clancy’s H.A.W.X (Xbox 360)</strong> in the RecompLauncher catalog. Select <strong>Install → Easy Setup</strong>, then choose your Xbox 360 H.A.W.X (<code>.iso</code>) and Title Update #1. Setup reuses compatible build tools already installed and can download missing tools as needed. The first build may take several minutes.
+Once released, search for <strong>Tom Clancy’s H.A.W.X (Xbox 360)</strong> in the RecompLauncher catalog. Select <strong>Install → Easy Setup</strong>, then choose your Xbox 360 H.A.W.X (<code>.iso</code>) or (<code>.svod</code>) and Title Update #1. Setup reuses compatible build tools already installed and can download missing tools as needed. The first build may take several minutes.
 </p>
 
 -------------------
@@ -111,7 +111,7 @@ Once released, search for <strong>Tom Clancy’s H.A.W.X (Xbox 360)</strong> in 
 <p align="center"><strong>Standalone Installation for Windows:</strong></p>
 
 <p align="center">
-Once released, download and extract the Windows ZIP from Releases. Double-click <code>Start HAWX.cmd</code>, then select your Xbox 360 H.A.W.X (<code>.iso</code>) and Title Update #1. Review any prompts to install missing build tools. After setup, launch the game from the desktop shortcut or by running <code>Start HAWX.cmd</code> again.
+Once released, download and extract the Windows ZIP from Releases. Double-click <code>Start HAWX.cmd</code>, then select your Xbox 360 H.A.W.X (<code>.iso</code>) or (<code>.svod</code>) and Title Update #1. Review any prompts to install missing build tools. After setup, launch the game from the desktop shortcut or by running <code>Start HAWX.cmd</code> again.
 </p>
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
