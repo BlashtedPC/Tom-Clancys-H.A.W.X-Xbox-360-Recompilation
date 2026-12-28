@@ -91,7 +91,7 @@ These packs are optional and aren’t included with the recompilation. If you ha
 </p>
 
 <p align="center">
-  Your own legally acquired Xbox 360 Tom Clancy’s H.A.W.X disc image (<code>.iso or .svod</code>) and the matching Title Update #1 file.
+  Your own legally acquired Xbox 360 Tom Clancy’s H.A.W.X disc image (<code>.iso</code>) or (<code>.svod</code>) and the matching Title Update #1 file.
 </p>
 
 <p align="center">
