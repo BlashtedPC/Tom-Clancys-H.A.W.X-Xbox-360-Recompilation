@@ -1,7 +1,7 @@
 <h1 align="center">Tom Clancy’s H.A.W.X (2009) Xbox 360 Recompilation</h1>
 
 <p align="center">
-<img src="https://github.com/BlashtedPC/Tom-Clancys-H.A.W.X-Xbox-360-Recompilation/blob/main/HAWX%20Title%20Image.jpg?raw=true" alt="Tom Clancy’s H.A.W.X Title Image" width="200">
+<img src="https://github.com/BlashtedPC/Tom-Clancys-H.A.W.X-Xbox-360-Recompilation/blob/main/Tom%20Clancy's%20H.A.W.X%20Title%20Image.jpg" alt="Tom Clancy’s H.A.W.X Title Image" width="200">
 </p>
 
 <h1 align="center">Seventeen years later, H.A.W.X is back.</h1>
