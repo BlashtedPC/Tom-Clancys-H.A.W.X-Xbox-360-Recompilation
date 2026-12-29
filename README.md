@@ -15,13 +15,14 @@
 <h2 align="center">RexLiveless, Multiplayer, Leaderboards, Achievements, Progression, and Challenges</h2>
 
 - The **RexLiveless Guide** brings back customizable profiles and gamerpics, friends lists, messaging, notifications, game invites, auto sign-in, and customizable Guide themes. Open **Friends** and **Achievements** directly from H.A.W.X’s menus or via the Guide. Press the tilde key (`~`) or your controller’s **Guide** button to open the **RexLiveless Guide**. You can change the keyboard shortcut in **Keyboard & Mouse → RexLiveless Guide**.
+- New in the Guide: your gamertag on a gold line with your years on RexLiveless and a five-star rating beneath it (feedback ratings are **not supported yet**), plus **Party** (**not supported yet**), **Social → Clubs** (**not supported yet**), and **Send Feedback** (**not supported yet**) and **Report Player** (**not supported yet**) on another player’s gamercard.
 - Fly the campaign solo, team up with up to 4 players in online co-op, or take on up to 8 players total in Team Deathmatch. Find a match or host your own through RexLiveless.
 - Compare scores with friends and see where you rank on the worldwide leaderboards through RexLiveless and RecompLauncher integration.
 - Revisit players from your online matches under **Social → Recent Players**. Open **Games & Apps → Progression** to see your online level, match record, and achievement progress.
 - Unlock the original H.A.W.X achievements through RexLiveless and RecompLauncher.
 - **Streamer Mode** hides private messages, invites, and lobby details. The **OBS overlay** shows public match information only.
 - **Discord Rich Presence** lets you show when you’re in the menus, in an online lobby, flying a mission, or in a dogfight.
-- Take on optional rotating challenges **Friday, Saturday, and Sunday, from 6 p.m. to midnight local time**. Check the main menu to see what’s live or coming up next.
+- Take on optional rotating challenges **Friday, Saturday, and Sunday, from 6 p.m. to midnight local time**. Check the main menu to see what’s live.
 - Progress from level 1 to 100 and show off your level next to your name in lobbies. This is separate from the original game’s own experience and aircraft unlocks.
 - Reach level 100 to automatically advance to the next Prestige and start back at level 1 without losing any unlocks. Reach level 100 at Prestige 10 to earn **Master Prestige**.
 - Keep a daily play streak to unlock more cosmetics. Seasonal challenges run all week, holiday cosmetics rotate throughout the year, and you can optionally display a country flag next to your name in lobbies. Rewards are cosmetic and never equip automatically.
@@ -42,13 +43,14 @@
 - Use the mouse to navigate every menu, click options, and confirm prompts. Button prompts adapt to your keyboard bindings or active supported controller in both the original menus and the **RexLiveless Guide**.
 - **Wii Remote and Nunchuk**, **GameCube and WaveBird**, **Xbox Adaptive Controller**, and **PlayStation Access controller** support, with matching button prompts.
 - **VR virtual screen:** Play H.A.W.X on an optional virtual screen with supported headsets.
+- Choose the Guide’s language under **Game Settings → Display → Language**, or follow your system language. The game’s own text uses it in English, French, German, Italian and Spanish, and stays in English otherwise.
 - Fine-tune the picture with full-screen or windowed mode, DirectX 12 or Vulkan rendering, FXAA, anisotropic filtering, VSync, variable refresh rate, 60 FPS gameplay, and render resolutions up to 8K.
 - Enable **HDR output** in **Graphics** on a compatible display, with adjustable HDR reference white and SDR fallback.
 - Color-vision options include settings for deuteranopia, protanopia, and tritanopia, along with mono audio and high contrast modes.
 
 <h2 align="center">Miscellaneous Additions</h2>
 
-- See the live or upcoming weekend challenge, the message of the day, and project credits on the main menu.
+- See the live weekend challenge, the message of the day, and project credits on the main menu.
 - Check the **Active Matches** count above the message of the day. It includes waiting lobbies and matches in progress.
 - Catch the scrolling ticker at the top of the main menu for facts about H.A.W.X and its aircraft.
 - Track your progress in the current seasonal challenge and any active weekend challenge right from the main menu.
@@ -103,7 +105,7 @@ These packs are optional and aren’t included with the recompilation. If you ha
 <h1 align="center">Recommended Installation via RecompLauncher</h1>
 
 <p align="center">
-Once released, search for <strong>Tom Clancy’s H.A.W.X (Xbox 360)</strong> in the RecompLauncher catalog. Select <strong>Install → Easy Setup</strong>, then choose your Xbox 360 H.A.W.X (<code>.iso</code>) or (<code>.svod</code>) and Title Update #1. Setup reuses compatible build tools already installed and can download missing tools as needed. The first build may take several minutes.
+Once released, search for <strong>Tom Clancy’s H.A.W.X (Xbox 360)</strong> in the RecompLauncher catalog. Select <strong>Install → Easy Setup</strong>, then choose your Xbox 360 H.A.W.X (<code>.iso</code>) or (<code>.svod</code>) and Title Update #1. Setup reuses compatible build tools already installed and can download missing tools as needed. The first build may take a couple minutes.
 </p>
 
 -------------------
@@ -134,6 +136,10 @@ This is an independent, noncommercial, fan-made research project created with th
 
 <p align="center">
 This project does not distribute proprietary H.A.W.X game files, updates, code, or DLC. You must provide your own lawfully acquired copy of Tom Clancy’s H.A.W.X for Xbox 360, the required Title Update #1 file, and any DLC you wish to use. Do not redistribute proprietary H.A.W.X content unless you have permission from the applicable rights holder or are otherwise permitted by law. This project is available free of charge and does not accept donations or sponsorships.
+</p>
+
+<p align="center">
+The RexLiveless Guide is an original recreation inspired by the Xbox 360 Guide. Nothing in it was extracted from Microsoft's software. Some of its artwork and its font come from other creators, who are credited in the project's notices. Xbox, Xbox 360 and related names and designs belong to Microsoft, and no ownership of them is claimed.
 </p>
 
 <p align="center">
