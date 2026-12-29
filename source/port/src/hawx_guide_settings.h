@@ -1,0 +1,250 @@
+#pragma once
+// H.A.W.X's Game Settings: UNO's tabbed Guide settings page with this game's rows.
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+#include <filesystem>
+#include <map>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include <rex/settings_registry.h>
+#include <rexglue_guide/guide.h>
+
+#include "../guide/lang/guide_fonts.h"
+
+namespace hawx::guide {
+
+class GameSettings {
+  using Menu = rexglue_guide::Menu;
+  struct Row {
+    const char* group;
+    const char* label;
+    const char* key;
+  };
+  struct Named {
+    const char* key;
+    std::vector<std::pair<std::string, std::string>> values;  // stored value, label
+  };
+  static constexpr Row kRows[]{
+      {"Display", "Language", "hawx.language"},
+      {"Display", "Fullscreen", "ui.fullscreen"},
+      {"Display", "Render Resolution", "hawx.render_resolution"},
+      {"Display", "Graphics API", "gpu.driver"},
+      {"Display", "VSync", "gpu.vsync"},
+      {"Display", "Frame Rate", "hawx.frame_rate"},
+      {"Display", "Anisotropic Filtering", "gpu.anisotropic_override"},
+      {"Display", "Anti-aliasing", "gpu.xenos.swap_post_effect"},
+      {"Display", "Keep Aspect Ratio", "gpu.xenos.present_letterbox"},
+      {"Display", "Clock", "hawx.hud.show_clock"},
+      {"Display", "FPS Counter", "hawx.hud.show_fps"},
+      {"Audio", "Mono Audio", "apu.sdl.mono"},
+      {"Audio", "Mute Audio", "apu.mute"},
+      {"Audio", "Mute When Unfocused", "apu.mute_unfocused"},
+      {"Controls", "Controller Vibration", "hid.vibration"},
+      {"Controls", "Guide Button", "hid.guide_button"},
+      {"Controls", "Left Stick Deadzone", "hid.left_stick_deadzone"},
+      {"Controls", "Right Stick Deadzone", "hid.right_stick_deadzone"},
+      {"Controls", "Keyboard and Mouse", "hid.mnk_mode"},
+      {"Controls", "Mouse Aim", "hid.mnk_mouse"},
+      {"Controls", "Mouse Sensitivity", "hid.mnk_sensitivity"},
+      {"Keyboard & Mouse", "RexLiveless Guide", "rexliveless.guide_key"},
+      {"Keyboard & Mouse", "A", "hid.keybind_a"},
+      {"Keyboard & Mouse", "B", "hid.keybind_b"},
+      {"Keyboard & Mouse", "X", "hid.keybind_x"},
+      {"Keyboard & Mouse", "Y", "hid.keybind_y"},
+      {"Keyboard & Mouse", "Left Bumper", "hid.keybind_left_shoulder"},
+      {"Keyboard & Mouse", "Right Bumper", "hid.keybind_right_shoulder"},
+      {"Keyboard & Mouse", "Left Trigger", "hid.keybind_left_trigger"},
+      {"Keyboard & Mouse", "Right Trigger", "hid.keybind_right_trigger"},
+      {"Keyboard & Mouse", "Left Stick Up", "hid.keybind_lstick_up"},
+      {"Keyboard & Mouse", "Left Stick Down", "hid.keybind_lstick_down"},
+      {"Keyboard & Mouse", "Left Stick Left", "hid.keybind_lstick_left"},
+      {"Keyboard & Mouse", "Left Stick Right", "hid.keybind_lstick_right"},
+      {"Keyboard & Mouse", "Left Stick Press", "hid.keybind_lstick_press"},
+      {"Keyboard & Mouse", "Right Stick Up", "hid.keybind_rstick_up"},
+      {"Keyboard & Mouse", "Right Stick Down", "hid.keybind_rstick_down"},
+      {"Keyboard & Mouse", "Right Stick Left", "hid.keybind_rstick_left"},
+      {"Keyboard & Mouse", "Right Stick Right", "hid.keybind_rstick_right"},
+      {"Keyboard & Mouse", "Right Stick Press", "hid.keybind_rstick_press"},
+      {"Keyboard & Mouse", "D-pad Up", "hid.keybind_dpad_up"},
+      {"Keyboard & Mouse", "D-pad Down", "hid.keybind_dpad_down"},
+      {"Keyboard & Mouse", "D-pad Left", "hid.keybind_dpad_left"},
+      {"Keyboard & Mouse", "D-pad Right", "hid.keybind_dpad_right"},
+      {"Keyboard & Mouse", "Start", "hid.keybind_start"},
+      {"Keyboard & Mouse", "Back", "hid.keybind_back"},
+      {"Privacy", "Streamer Mode", "rexliveless.streamer_mode"},
+  };
+
+ public:
+  explicit GameSettings(std::filesystem::path file) : file_(std::move(file)) {}
+
+  void Draw(Menu& menu) {
+    static const std::vector<std::string> groups{"Display", "Audio", "Controls", "Keyboard & Mouse",
+                                                 "Privacy"};
+    menu.Tabs("Settings Categories", &group_, groups);
+    if (group_ >= 0 && size_t(group_) < groups.size()) {
+      for (const Row& row : kRows)
+        if (groups[group_] == row.group) DrawRow(menu, row);
+    }
+    const std::string group = group_ >= 0 && size_t(group_) < groups.size() ? groups[group_] : std::string();
+    if (group == "Display") {
+      menu.Text("The Guide uses this language. The game's own text uses it where the game has it.", Menu::Tone::kDim);
+    } else if (group == "Audio") {
+      menu.Button("Voice Chat", {.detail = "Disabled", .disabled = true});
+      menu.Text("RexLiveless does not currently support voice chat capabilities at this time.", Menu::Tone::kDim);
+    }
+    menu.Text("Changes marked restart required take effect the next time you start the game.", Menu::Tone::kDim);
+    if (!status_.empty()) menu.Text(status_, failed_ ? Menu::Tone::kError : Menu::Tone::kDim);
+    if (menu.Button("Save Settings", {.disabled = draft_.empty()})) Save();
+    if (menu.Button("Discard Changes and Reload")) {
+      draft_.clear();
+      status_.clear();
+      failed_ = false;
+    }
+    if (menu.Button("Restore Defaults")) {
+      for (const Row& row : kRows)
+        if (const auto found = REX_SETTINGS().Find(row.key); found && Editable(*found.value()))
+          draft_[row.key] = found.value()->GetDefaultText();
+      status_ = "Defaults selected. Save Settings to keep them.";
+      failed_ = false;
+    }
+  }
+
+ private:
+  static bool Editable(const rex::SettingBase& setting) {
+    return !setting.IsFrozen() && setting.GetLayer() != rex::SettingLayer::kEnvironment &&
+           setting.GetLayer() != rex::SettingLayer::kCommandLine;
+  }
+
+  // Settings whose stored values need plain names.
+  static const Named* NamesFor(std::string_view key) {
+    static const std::vector<Named> named{
+        {"hawx.render_resolution",
+         {{"auto", "Match Desktop"}, {"720p", "1280 x 720"}, {"1080p", "1920 x 1080"}, {"1440p", "2560 x 1440"},
+          {"4k", "3840 x 2160"}, {"5k", "5120 x 2880"}, {"8k", "7680 x 4320"}}},
+        {"hawx.frame_rate", {{"30", "30 FPS"}, {"60", "60 FPS"}}},
+        {"gpu.driver", {{"d3d12", "Direct3D 12"}, {"vulkan", "Vulkan"}}},
+        {"gpu.xenos.swap_post_effect", {{"none", "Off"}, {"fxaa", "On"}, {"fxaa_extreme", "Strong"}}},
+        {"gpu.anisotropic_override",
+         {{"-1", "Game Default"}, {"0", "Off"}, {"1", "1x"}, {"2", "2x"}, {"3", "4x"}, {"4", "8x"}, {"5", "16x"}}},
+    };
+    for (const Named& entry : named)
+      if (key == entry.key) return &entry;
+    return nullptr;
+  }
+
+  void DrawRow(Menu& menu, const Row& row) {
+    const auto found = REX_SETTINGS().Find(row.key);
+    if (!found) return;
+    const auto& setting = *found.value();
+    const auto& limits = setting.GetConstraints();
+    std::string name = row.label;
+    if (limits.mode == rex::SettingMode::kRequiresRestart) name += " (restart required)";
+    std::string value = setting.GetText();
+    if (const auto it = draft_.find(row.key); it != draft_.end()) value = it->second;
+    const auto set = [&](std::string text) {
+      if (text == setting.GetText()) draft_.erase(row.key);
+      else draft_[row.key] = std::move(text);
+    };
+    if (std::string_view(row.key) == "hawx.language") {
+      // The system's, then every language in the table. A change applies after a restart.
+      std::vector<std::string> labels{"System language"};
+      for (const auto code : guide_lang::kCodes) labels.emplace_back(guide_lang::LanguageName(code));
+      int index = 0;
+      for (size_t n = 0; n < guide_lang::kCodes.size(); ++n)
+        if (value == guide_lang::kCodes[n]) index = int(n) + 1;
+      if (menu.Choice(name, &index, labels) && index >= 0 && index <= int(guide_lang::kCodes.size()))
+        set(index ? std::string(guide_lang::kCodes[size_t(index - 1)]) : std::string("system"));
+      return;
+    }
+    const Named* named = NamesFor(row.key);
+    if (!Editable(setting)) {
+      std::string shown = value;
+      if (named)
+        for (const auto& [stored, label] : named->values)
+          if (stored == value) shown = label;
+      menu.Button(name, {.detail = shown, .disabled = true, .hint = "Set at startup"});
+      return;
+    }
+    if (setting.GetType() == rex::SettingType::kBool) {
+      bool on = value == "true" || value == "1";
+      if (menu.Toggle(name, &on)) set(on ? "true" : "false");
+      return;
+    }
+    if (named || !limits.allowed.empty()) {
+      std::vector<std::string> stored, labels;
+      if (named) {
+        for (const auto& [raw, label] : named->values) stored.push_back(raw), labels.push_back(label);
+      } else {
+        stored = labels = limits.allowed;
+      }
+      auto it = std::find(stored.begin(), stored.end(), value);
+      if (it == stored.end()) {  // a value typed into the settings file
+        stored.push_back(value);
+        labels.push_back(value.empty() ? "Default" : value);
+        it = stored.end() - 1;
+      }
+      int index = int(it - stored.begin());
+      if (menu.Choice(name, &index, labels) && index >= 0 && size_t(index) < stored.size()) set(stored[index]);
+      return;
+    }
+    if (limits.min && limits.max && *limits.max > *limits.min) {
+      if (setting.GetType() == rex::SettingType::kF64) {
+        const bool percent = std::string_view(row.key).ends_with("deadzone");
+        const float scale = percent ? 100.f : 1.f;
+        const float high = percent ? 99.f : std::min(10.f, float(*limits.max));
+        float number = float(std::strtod(value.c_str(), nullptr)) * scale;
+        if (menu.Slider(name, &number, float(*limits.min) * scale, high, percent ? 1.f : 0.05f,
+                        percent ? "%.0f%%" : "%.2f"))
+          set(std::to_string(number / scale));
+      } else {
+        int number = int(std::strtol(value.c_str(), nullptr, 10));
+        if (menu.Number(name, &number, int(*limits.min), int(*limits.max))) set(std::to_string(number));
+      }
+      return;
+    }
+    if (setting.GetType() == rex::SettingType::kString && menu.TextField(name, &value, 96)) set(std::move(value));
+  }
+
+  void Save() {
+    if (!file_.is_absolute()) return Fail("The settings file is unavailable.");
+    bool restart = false;
+    std::vector<std::pair<std::string, std::string>> changed;
+    const auto undo = [&] {
+      for (auto it = changed.rbegin(); it != changed.rend(); ++it) (void)REX_SETTINGS().SetText(it->first, it->second);
+    };
+    for (const auto& [key, value] : draft_) {
+      const auto found = REX_SETTINGS().Find(key);
+      const std::string old = found ? found.value()->GetText() : std::string();
+      if (!found || !Editable(*found.value()) || !REX_SETTINGS().SetText(key, value)) {
+        undo();
+        return Fail("Could not apply " + key + ". Check that setting and try again.");
+      }
+      changed.emplace_back(key, old);
+      restart |= found.value()->GetConstraints().mode == rex::SettingMode::kRequiresRestart;
+    }
+    if (!REX_SETTINGS().Save(file_)) {
+      undo();
+      return Fail("Could not save the settings. Try again.");
+    }
+    draft_.clear();
+    failed_ = false;
+    status_ = restart ? "Saved. Restart the game to apply the marked settings." : "Settings saved.";
+  }
+
+  void Fail(std::string why) {
+    status_ = std::move(why);
+    failed_ = true;
+  }
+
+  std::filesystem::path file_;
+  int group_ = 0;
+  std::map<std::string, std::string> draft_;
+  std::string status_;
+  bool failed_ = false;
+};
+
+}  // namespace hawx::guide
