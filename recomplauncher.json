@@ -631,6 +631,291 @@
       }
     },
     {
+      "id": "hdr",
+      "label": "HDR output",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "gpu.d3d12/hdr": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "gpu.d3d12/hdr": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "gpu.d3d12/hdr": "false"
+      },
+      "help": "Needs Windows HDR and DirectX 12. If you do not know your display’s HDR rating (nits), check the manufacturer’s website."
+    },
+    {
+      "id": "hdr_peak",
+      "label": "HDR peak brightness (nits)",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "400",
+          "set": {
+            "gpu.d3d12/hdr_peak_nits": "400"
+          }
+        },
+        {
+          "label": "600",
+          "set": {
+            "gpu.d3d12/hdr_peak_nits": "600"
+          }
+        },
+        {
+          "label": "800",
+          "set": {
+            "gpu.d3d12/hdr_peak_nits": "800"
+          }
+        },
+        {
+          "label": "1000",
+          "set": {
+            "gpu.d3d12/hdr_peak_nits": "1000"
+          }
+        },
+        {
+          "label": "1400",
+          "set": {
+            "gpu.d3d12/hdr_peak_nits": "1400"
+          }
+        },
+        {
+          "label": "2000",
+          "set": {
+            "gpu.d3d12/hdr_peak_nits": "2000"
+          }
+        },
+        {
+          "label": "4000",
+          "set": {
+            "gpu.d3d12/hdr_peak_nits": "4000"
+          }
+        },
+        {
+          "label": "10000",
+          "set": {
+            "gpu.d3d12/hdr_peak_nits": "10000"
+          }
+        }
+      ],
+      "defaults": {
+        "gpu.d3d12/hdr_peak_nits": "1000"
+      }
+    },
+    {
+      "id": "hdr_brightness",
+      "label": "HDR paper white (nits)",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "80",
+          "set": {
+            "gpu.d3d12/hdr_brightness": "80"
+          }
+        },
+        {
+          "label": "120",
+          "set": {
+            "gpu.d3d12/hdr_brightness": "120"
+          }
+        },
+        {
+          "label": "160",
+          "set": {
+            "gpu.d3d12/hdr_brightness": "160"
+          }
+        },
+        {
+          "label": "200",
+          "set": {
+            "gpu.d3d12/hdr_brightness": "200"
+          }
+        },
+        {
+          "label": "250",
+          "set": {
+            "gpu.d3d12/hdr_brightness": "250"
+          }
+        },
+        {
+          "label": "300",
+          "set": {
+            "gpu.d3d12/hdr_brightness": "300"
+          }
+        },
+        {
+          "label": "400",
+          "set": {
+            "gpu.d3d12/hdr_brightness": "400"
+          }
+        },
+        {
+          "label": "500",
+          "set": {
+            "gpu.d3d12/hdr_brightness": "500"
+          }
+        },
+        {
+          "label": "700",
+          "set": {
+            "gpu.d3d12/hdr_brightness": "700"
+          }
+        },
+        {
+          "label": "1000",
+          "set": {
+            "gpu.d3d12/hdr_brightness": "1000"
+          }
+        }
+      ],
+      "defaults": {
+        "gpu.d3d12/hdr_brightness": "200"
+      }
+    },
+    {
+      "id": "hdr_black_level",
+      "label": "HDR black level (0.001 nit steps)",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "0",
+          "set": {
+            "gpu.d3d12/hdr_black_millinits": "0"
+          }
+        },
+        {
+          "label": "5",
+          "set": {
+            "gpu.d3d12/hdr_black_millinits": "5"
+          }
+        },
+        {
+          "label": "10",
+          "set": {
+            "gpu.d3d12/hdr_black_millinits": "10"
+          }
+        },
+        {
+          "label": "25",
+          "set": {
+            "gpu.d3d12/hdr_black_millinits": "25"
+          }
+        },
+        {
+          "label": "50",
+          "set": {
+            "gpu.d3d12/hdr_black_millinits": "50"
+          }
+        },
+        {
+          "label": "100",
+          "set": {
+            "gpu.d3d12/hdr_black_millinits": "100"
+          }
+        },
+        {
+          "label": "250",
+          "set": {
+            "gpu.d3d12/hdr_black_millinits": "250"
+          }
+        },
+        {
+          "label": "500",
+          "set": {
+            "gpu.d3d12/hdr_black_millinits": "500"
+          }
+        },
+        {
+          "label": "1000",
+          "set": {
+            "gpu.d3d12/hdr_black_millinits": "1000"
+          }
+        },
+        {
+          "label": "2000",
+          "set": {
+            "gpu.d3d12/hdr_black_millinits": "2000"
+          }
+        }
+      ],
+      "defaults": {
+        "gpu.d3d12/hdr_black_millinits": "0"
+      }
+    },
+    {
+      "id": "hdr_saturation",
+      "label": "HDR saturation (%)",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "0",
+          "set": {
+            "gpu.d3d12/hdr_saturation": "0"
+          }
+        },
+        {
+          "label": "25",
+          "set": {
+            "gpu.d3d12/hdr_saturation": "25"
+          }
+        },
+        {
+          "label": "50",
+          "set": {
+            "gpu.d3d12/hdr_saturation": "50"
+          }
+        },
+        {
+          "label": "75",
+          "set": {
+            "gpu.d3d12/hdr_saturation": "75"
+          }
+        },
+        {
+          "label": "100",
+          "set": {
+            "gpu.d3d12/hdr_saturation": "100"
+          }
+        },
+        {
+          "label": "125",
+          "set": {
+            "gpu.d3d12/hdr_saturation": "125"
+          }
+        },
+        {
+          "label": "150",
+          "set": {
+            "gpu.d3d12/hdr_saturation": "150"
+          }
+        },
+        {
+          "label": "175",
+          "set": {
+            "gpu.d3d12/hdr_saturation": "175"
+          }
+        },
+        {
+          "label": "200",
+          "set": {
+            "gpu.d3d12/hdr_saturation": "200"
+          }
+        }
+      ],
+      "defaults": {
+        "gpu.d3d12/hdr_saturation": "100"
+      }
+    },
+    {
       "id": "resolution",
       "label": "Render resolution",
       "group": "Graphics",

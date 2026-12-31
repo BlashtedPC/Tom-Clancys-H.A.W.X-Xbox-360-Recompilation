@@ -47,7 +47,7 @@
 - **VR virtual screen:** Play H.A.W.X on an optional virtual screen with supported headsets.
 - Choose the Guide’s language under **Game Settings → Display → Language**, or follow your system language. The game’s own text uses it in English, French, German, Italian and Spanish, and stays in English otherwise.
 - Fine-tune the picture with fullscreen, borderless, or windowed mode, a choice of monitor, **Skip Intro Videos**, DirectX 12 or Vulkan rendering, FXAA, anisotropic filtering, VSync, a frame rate setting from 30 up to 240 FPS (how high it runs depends on your PC), and render resolutions up to 8K. On 21:9, 32:9 and 4:3 screens the game keeps its original 16:9 picture with black bars, so nothing is stretched.
-- Enable **HDR output** in **Graphics** on a compatible display, with adjustable HDR reference white and SDR fallback.
+- Turn on **HDR output** (off by default) under **Display** on a compatible screen with Windows HDR and DirectX 12, then set peak brightness, paper white, black level and saturation. Test squares beside the Guide help you set them, and SDR screens keep the normal picture.
 - Color-vision options include settings for deuteranopia, protanopia, and tritanopia, along with mono audio and high contrast modes.
 
 <h2 align="center">Miscellaneous Additions</h2>

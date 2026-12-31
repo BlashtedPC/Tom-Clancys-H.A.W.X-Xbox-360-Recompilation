@@ -1,5 +1,7 @@
 # Third-party notices
 
+- The release includes a modified build of ReXGlue 0.16.0's Direct3D 12 renderer (`rexgpu-xenos-d3d12.dll`) that
+  adds HDR output; the changes are in `source/port/runtime/hdr.patch`, with its licence beside it.
 - ReXGlue SDK 0.16.0, downloaded by Setup. One private SDK header is included in `source/port/private-include`
   under its licence (`LICENSE.ReXGlue`).
 - RexLiveless Guide port code and art, inherited from the UNO recompilation. No general upstream licence was

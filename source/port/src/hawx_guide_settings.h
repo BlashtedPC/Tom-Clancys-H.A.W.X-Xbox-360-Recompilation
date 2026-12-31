@@ -1,5 +1,6 @@
 #pragma once
 // H.A.W.X's Game Settings: UNO's tabbed Guide settings page with this game's rows.
+#include "hawx_hud.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -38,6 +39,11 @@ class GameSettings {
       {"Display", "Render Resolution", "hawx.render_resolution"},
       {"Display", "Graphics API", "gpu.driver"},
       {"Display", "VSync", "gpu.vsync"},
+      {"Display", "HDR output", "gpu.d3d12.hdr"},
+      {"Display", "HDR peak brightness (nits)", "gpu.d3d12.hdr_peak_nits"},
+      {"Display", "HDR paper white (nits)", "gpu.d3d12.hdr_brightness"},
+      {"Display", "HDR black level (0.001 nit steps)", "gpu.d3d12.hdr_black_millinits"},
+      {"Display", "HDR saturation (%)", "gpu.d3d12.hdr_saturation"},
       {"Display", "Frame Rate", "hawx.frame_rate"},
       {"Display", "Anisotropic Filtering", "gpu.anisotropic_override"},
       {"Display", "Anti-aliasing", "gpu.xenos.swap_post_effect"},
@@ -154,6 +160,43 @@ class GameSettings {
     return nullptr;
   }
 
+  // HDR applies and saves as it is changed, so the picture and the test squares follow.
+  void DrawHdrRow(Menu& menu, const Row& row, const rex::SettingBase& setting, const std::string& name) {
+    const std::string_view key = row.key;
+    const std::string value = setting.GetText();
+    const auto set = [&](const std::string& text) {
+      if (REX_SETTINGS().SetText(key, text) && file_.is_absolute()) (void)REX_SETTINGS().Save(file_);
+    };
+    if (!Editable(setting)) {
+      menu.Button(name, {.detail = value, .disabled = true, .hint = "Set at startup"});
+      return;
+    }
+    if (key == "gpu.d3d12.hdr") {
+      bool on = value == "true";
+      if (menu.Toggle(name, &on)) set(on ? "true" : "false");
+      menu.Text("If you don't know your display's HDR rating (nits), check the manufacturer's website.");
+      return;
+    }
+    const auto& limits = setting.GetConstraints();
+    if (!limits.min || !limits.max) return;
+    const float step = key == "gpu.d3d12.hdr_peak_nits" ? 50.f : 5.f;
+    float number = float(std::strtol(value.c_str(), nullptr, 10));
+    if (menu.Slider(name, &number, float(*limits.min), float(*limits.max), step, "%.0f"))
+      set(std::to_string(std::lround(number / step) * std::lround(step)));
+    if (key == "gpu.d3d12.hdr_peak_nits") {
+      menu.Text("Raise peak brightness until the logo in the top square disappears, then go back one step.");
+      const auto on = REX_SETTINGS().Find("gpu.d3d12.hdr");
+      if (on && on.value()->GetText() == "true") hawx::hud::ShowHdrSquares();
+    } else if (key == "gpu.d3d12.hdr_brightness") {
+      menu.Text("Paper white sets how bright menus and whites look. The middle square shows it.");
+    } else if (key == "gpu.d3d12.hdr_black_millinits") {
+      menu.Text("Raise black only until the logo in the bottom square is just visible. Keep 0 if you can already see it.");
+    } else {
+      menu.Text("Saturation changes colour strength. 100 is the game's own colour.");
+      menu.Text("The squares show beside the Guide while HDR output is on. Windows HDR and DirectX 12 are needed.");
+    }
+  }
+
   void DrawRow(Menu& menu, const Row& row) {
     const auto found = REX_SETTINGS().Find(row.key);
     if (!found) return;
@@ -167,6 +210,10 @@ class GameSettings {
       if (text == setting.GetText()) draft_.erase(row.key);
       else draft_[row.key] = std::move(text);
     };
+    if (std::string_view(row.key).starts_with("gpu.d3d12.hdr")) {
+      DrawHdrRow(menu, row, setting, name);
+      return;
+    }
     if (std::string_view(row.key) == "hawx.language") {
       // The system's, then every language in the table. A change applies after a restart.
       std::vector<std::string> labels{"System language"};

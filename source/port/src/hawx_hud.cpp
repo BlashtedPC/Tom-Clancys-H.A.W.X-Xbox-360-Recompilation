@@ -28,6 +28,31 @@ class HudSettings final : public rex::SettingOwner {
 };
 HudSettings hud_settings;
 
+bool squares_wanted = false;
+
+// Tells the renderer where its HDR test squares go, in ten-thousandths of the window.
+void ApplyHdrSquares() {
+  // -1: the first frame writes zeros over whatever a saved settings file held.
+  static int shown_x = -1, shown_y = -1, shown_size = -1;
+  int x = 0, y = 0, size = 0;
+  const auto* view = ImGui::GetMainViewport();
+  if (squares_wanted && view && view->Size.x > 0 && view->Size.y > 0) {
+    float w = view->Size.x, h = view->Size.y;
+    if (w * 9 > h * 16) w = h * 16 / 9;
+    else h = w * 9 / 16;
+    const float side = h * 0.11f;
+    x = int(((view->Size.x - w) / 2 + w * 0.81f) / view->Size.x * 10000.0f);
+    y = int((view->Size.y - side * 3.4f) / 2 / view->Size.y * 10000.0f);
+    size = int(side / view->Size.y * 10000.0f);
+  }
+  squares_wanted = false;
+  if (x == shown_x && y == shown_y && size == shown_size) return;
+  shown_x = x, shown_y = y, shown_size = size;
+  for (const auto& [key, value] : {std::pair{"gpu.d3d12.hdr_test_x", x}, std::pair{"gpu.d3d12.hdr_test_y", y},
+                                   std::pair{"gpu.d3d12.hdr_test_size", size}})
+    if (REX_SETTINGS().Find(key)) (void)REX_SETTINGS().SetText(key, std::to_string(value));
+}
+
 // Follows the operating system's 12/24-hour setting, as in UNO.
 std::string FormatClock(std::time_t now) {
   std::tm local{};
@@ -49,6 +74,7 @@ class HudDialog final : public rex::ui::DialogBase {
   explicit HudDialog(rex::ui::IUISystem& ui) : ui_(ui) {}
 
   bool Draw(ImGuiIO&) override {
+    ApplyHdrSquares();
     const auto* title = REX_RUNTIME();
     if (!title || !title->IsRunning() || ui_.IsExclusiveInputActive()) return true;
     std::string label;
@@ -101,6 +127,8 @@ class HudDialog final : public rex::ui::DialogBase {
 
 std::unique_ptr<rex::ui::IDialog> Create(rex::ui::IUISystem& ui) { return std::make_unique<HudDialog>(ui); }
 }  // namespace
+
+void ShowHdrSquares() { squares_wanted = true; }
 
 rex::Result<void> RegisterSettings(rex::SettingsRegistry& settings) { return settings.Register(hud_settings); }
 
