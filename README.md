@@ -36,6 +36,7 @@
 
 <h2 align="center">Controls, Accessibility, VR, and Graphics</h2>
 
+- A mission pauses with the game’s own pause menu when you Alt+Tab away or open the **RexLiveless Guide**.
 - Fly with a compatible controller or use keyboard and mouse. Remap keyboard controls in **Game Settings** with ease.
 - Adjust additional controller options such as stick deadzones under **Controls** in either RecompLauncher or standalone **Game Settings**.
 - **Flight Hardware:** Take it up a notch with a compatible flight stick and throttle.
