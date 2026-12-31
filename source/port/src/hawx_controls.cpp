@@ -32,6 +32,10 @@ class Settings final : public rex::SettingOwner {
   REX_SETTING(rex::f64, vibration_strength, 1.0, "Vibration strength", rex::Range{0.0, 1.0});
   REX_SETTING(bool, gyro_aim, false, "Fly by tilting a DualSense or Switch controller");
   REX_SETTING(rex::f64, gyro_sensitivity, 1.0, "Gyro sensitivity", rex::Range{0.1, 5.0});
+  REX_SETTING(bool, flight_stick, true, "Fly with a flight stick or HOTAS");
+  REX_SETTING(bool, throttle_invert, false, "Reverse the flight stick's throttle");
+  REX_SETTING(rex::i32, twist_axis, 2, "Flight stick axis that yaws (twist or rudder); -1 for none", rex::Range{-1, 7});
+  REX_SETTING(rex::i32, throttle_axis, 3, "Flight stick or throttle axis for speed; -1 for none", rex::Range{-1, 7});
 } settings;
 
 std::atomic<bool> focused{true};
@@ -81,6 +85,75 @@ SDL_Gamepad* GyroPad() {
   return found;
 }
 
+// Flight sticks and throttles are joysticks SDL has no gamepad layout for, so the runtime
+// ignores them. They are added here on top of the controller or keyboard:
+// stick = left stick, trigger = B (cannon), thumb = A (missile), then X, Y, LB, RB, Back,
+// Start, LS, RS; hat = D-pad; twist = LB / RB (yaw); throttle = RT forward, LT back.
+void AddFlightStick(uint8_t* state) {
+  int count = 0;
+  SDL_JoystickID* ids = SDL_GetJoysticks(&count);
+  SDL_Joystick* stick = nullptr;
+  SDL_Joystick* throttle = nullptr;
+  for (int i = 0; ids && i < count; ++i) {
+    if (SDL_IsGamepad(ids[i])) continue;
+    SDL_Joystick* device = SDL_GetJoystickFromID(ids[i]);
+    if (!device) device = SDL_OpenJoystick(ids[i]);
+    if (!device) continue;
+    if (SDL_GetJoystickType(device) == SDL_JOYSTICK_TYPE_THROTTLE) {
+      if (!throttle) throttle = device;
+    } else if (!stick && SDL_GetNumJoystickAxes(device) >= 2 && SDL_GetNumJoystickButtons(device) >= 2) {
+      stick = device;
+    }
+  }
+  SDL_free(ids);
+  if (!stick && !throttle) return;
+
+  const auto axis = [](SDL_Joystick* device, int n) {
+    if (!device || n < 0 || n >= SDL_GetNumJoystickAxes(device)) return 0.0f;
+    return std::clamp(SDL_GetJoystickAxis(device, n) / 32767.0f, -1.0f, 1.0f);
+  };
+  uint16_t buttons = uint16_t((state[4] << 8) | state[5]);
+  if (stick) {
+    const float x = axis(stick, 0), y = axis(stick, 1);
+    if (std::fabs(x) > 0.08f) Put16(state + 8, x * 32767.0f * float(settings.stick_sensitivity_x.Get()));
+    // Pushing forward reads negative on a joystick and positive on a controller.
+    if (std::fabs(y) > 0.08f) Put16(state + 10, -y * 32767.0f * float(settings.stick_sensitivity_y.Get()));
+    static constexpr uint16_t kButtons[] = {0x2000, 0x1000, 0x4000, 0x8000, 0x0100,
+                                            0x0200, 0x0020, 0x0010, 0x0040, 0x0080};
+    const int held = std::min(SDL_GetNumJoystickButtons(stick), int(std::size(kButtons)));
+    for (int n = 0; n < held; ++n)
+      if (SDL_GetJoystickButton(stick, n)) buttons |= kButtons[n];
+    if (SDL_GetNumJoystickHats(stick) > 0) {
+      const Uint8 hat = SDL_GetJoystickHat(stick, 0);
+      if (hat & SDL_HAT_UP) buttons |= 0x0001;
+      if (hat & SDL_HAT_DOWN) buttons |= 0x0002;
+      if (hat & SDL_HAT_LEFT) buttons |= 0x0004;
+      if (hat & SDL_HAT_RIGHT) buttons |= 0x0008;
+    }
+    const float twist = axis(stick, settings.twist_axis.Get());
+    if (twist < -0.5f) buttons |= 0x0100;
+    if (twist > 0.5f) buttons |= 0x0200;
+  }
+  state[4] = uint8_t(buttons >> 8);
+  state[5] = uint8_t(buttons);
+
+  SDL_Joystick* lever = throttle ? throttle : stick;
+  const int n = settings.throttle_axis.Get();
+  if (!lever || n < 0 || n >= SDL_GetNumJoystickAxes(lever)) return;
+  // A lever rests anywhere, so it does nothing until it is first moved.
+  static SDL_JoystickID seen = 0;
+  static float start = 0;
+  static bool moved = false;
+  const float raw = axis(lever, n);
+  if (seen != SDL_GetJoystickID(lever)) seen = SDL_GetJoystickID(lever), start = raw, moved = false;
+  if (!moved && std::fabs(raw - start) < 0.05f) return;
+  moved = true;
+  const float push = settings.throttle_invert.Get() ? raw : -raw;  // forward is faster
+  const auto pull = [](float amount) { return uint8_t(std::lround(std::clamp((amount - 0.15f) / 0.85f, 0.0f, 1.0f) * 255.0f)); };
+  state[7] = std::max(state[7], pull(push));
+  state[6] = std::max(state[6], pull(-push));
+}
+
 }  // namespace
 
 namespace hawx::controls {
@@ -124,6 +197,7 @@ void AdjustPad(uint32_t user, uint8_t* state) {
   }
   Put16(state + 8, lx);
   Put16(state + 10, ly);
+  if (focused && settings.flight_stick.Get()) AddFlightStick(state);
 
   // The mouse moves the camera (the right stick).
   float dx, dy;

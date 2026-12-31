@@ -40,7 +40,7 @@
 - Fly with a compatible controller or use keyboard and mouse. Remap keyboard controls in **Game Settings** with ease.
 - Adjust controller options under **Controls** in either RecompLauncher or standalone **Game Settings**: horizontal and vertical stick sensitivity, stick and trigger deadzones, vibration on/off and strength, and **gyro aiming** for DualSense and Switch controllers (off by default).
 - Tune mouse aim with **raw mouse input**, separate horizontal and vertical sensitivity, invert Y, and optional acceleration and smoothing (both off by default).
-- **Flight Hardware:** Take it up a notch with a compatible flight stick and throttle.
+- **Flight Hardware:** Take it up a notch with a compatible flight stick and throttle. The stick flies, its trigger fires the cannon and thumb button fires missiles, twisting yaws and the throttle sets your speed; pick the yaw and throttle axes under **Controls**.
 - **Enhanced controller feedback** for supported **DualSense Adaptive Triggers** and **Xbox Impulse Triggers**, plus **Haptic Feedback** for compatible modern controllers.
 - Use the mouse to navigate every menu, click options, and confirm prompts. Button prompts adapt to your keyboard bindings or active supported controller in both the original menus and the **RexLiveless Guide**.
 - **Wii Remote and Nunchuk**, **GameCube and WaveBird**, **Xbox Adaptive Controller**, and **PlayStation Access controller** support, with matching button prompts.

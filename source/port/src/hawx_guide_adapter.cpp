@@ -42,7 +42,8 @@ rexglue_guide::Config MakeConfig(const std::filesystem::path& data_root,
           "hawx_controls.left_trigger_deadzone", "hawx_controls.right_trigger_deadzone", "hawx_controls.gyro_aim",
           "hawx_controls.gyro_sensitivity", "hawx_controls.mouse_raw", "hawx_controls.mouse_sensitivity_x",
           "hawx_controls.mouse_sensitivity_y", "hawx_controls.mouse_invert_y", "hawx_controls.mouse_acceleration",
-          "hawx_controls.mouse_smoothing"}) {
+          "hawx_controls.mouse_smoothing", "hawx_controls.flight_stick", "hawx_controls.throttle_invert",
+          "hawx_controls.twist_axis", "hawx_controls.throttle_axis"}) {
       if (name == shown) return true;
     }
     return false;

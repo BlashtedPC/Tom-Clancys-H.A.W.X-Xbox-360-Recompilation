@@ -1587,6 +1587,178 @@
       }
     },
     {
+      "id": "flight_stick",
+      "label": "Flight stick and HOTAS",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hawx_controls/flight_stick": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hawx_controls/flight_stick": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/flight_stick": "true"
+      }
+    },
+    {
+      "id": "throttle_invert",
+      "label": "Reverse throttle",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hawx_controls/throttle_invert": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hawx_controls/throttle_invert": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/throttle_invert": "false"
+      }
+    },
+    {
+      "id": "twist_axis",
+      "label": "Yaw axis",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "None",
+          "set": {
+            "hawx_controls/twist_axis": "-1"
+          }
+        },
+        {
+          "label": "1",
+          "set": {
+            "hawx_controls/twist_axis": "0"
+          }
+        },
+        {
+          "label": "2",
+          "set": {
+            "hawx_controls/twist_axis": "1"
+          }
+        },
+        {
+          "label": "3",
+          "set": {
+            "hawx_controls/twist_axis": "2"
+          }
+        },
+        {
+          "label": "4",
+          "set": {
+            "hawx_controls/twist_axis": "3"
+          }
+        },
+        {
+          "label": "5",
+          "set": {
+            "hawx_controls/twist_axis": "4"
+          }
+        },
+        {
+          "label": "6",
+          "set": {
+            "hawx_controls/twist_axis": "5"
+          }
+        },
+        {
+          "label": "7",
+          "set": {
+            "hawx_controls/twist_axis": "6"
+          }
+        },
+        {
+          "label": "8",
+          "set": {
+            "hawx_controls/twist_axis": "7"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/twist_axis": "2"
+      }
+    },
+    {
+      "id": "throttle_axis",
+      "label": "Throttle axis",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "None",
+          "set": {
+            "hawx_controls/throttle_axis": "-1"
+          }
+        },
+        {
+          "label": "1",
+          "set": {
+            "hawx_controls/throttle_axis": "0"
+          }
+        },
+        {
+          "label": "2",
+          "set": {
+            "hawx_controls/throttle_axis": "1"
+          }
+        },
+        {
+          "label": "3",
+          "set": {
+            "hawx_controls/throttle_axis": "2"
+          }
+        },
+        {
+          "label": "4",
+          "set": {
+            "hawx_controls/throttle_axis": "3"
+          }
+        },
+        {
+          "label": "5",
+          "set": {
+            "hawx_controls/throttle_axis": "4"
+          }
+        },
+        {
+          "label": "6",
+          "set": {
+            "hawx_controls/throttle_axis": "5"
+          }
+        },
+        {
+          "label": "7",
+          "set": {
+            "hawx_controls/throttle_axis": "6"
+          }
+        },
+        {
+          "label": "8",
+          "set": {
+            "hawx_controls/throttle_axis": "7"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/throttle_axis": "3"
+      }
+    },
+    {
       "id": "mouse_aim",
       "label": "Mouse aim",
       "group": "Controls",
