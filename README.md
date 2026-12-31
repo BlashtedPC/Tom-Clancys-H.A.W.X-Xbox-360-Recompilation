@@ -38,14 +38,15 @@
 
 - A mission pauses with the game’s own pause menu when you Alt+Tab away or open the **RexLiveless Guide**.
 - Fly with a compatible controller or use keyboard and mouse. Remap keyboard controls in **Game Settings** with ease.
-- Adjust additional controller options such as stick deadzones under **Controls** in either RecompLauncher or standalone **Game Settings**.
+- Adjust controller options under **Controls** in either RecompLauncher or standalone **Game Settings**: horizontal and vertical stick sensitivity, stick and trigger deadzones, vibration on/off and strength, and **gyro aiming** for DualSense and Switch controllers (off by default).
+- Tune mouse aim with **raw mouse input**, separate horizontal and vertical sensitivity, invert Y, and optional acceleration and smoothing (both off by default).
 - **Flight Hardware:** Take it up a notch with a compatible flight stick and throttle.
 - **Enhanced controller feedback** for supported **DualSense Adaptive Triggers** and **Xbox Impulse Triggers**, plus **Haptic Feedback** for compatible modern controllers.
 - Use the mouse to navigate every menu, click options, and confirm prompts. Button prompts adapt to your keyboard bindings or active supported controller in both the original menus and the **RexLiveless Guide**.
 - **Wii Remote and Nunchuk**, **GameCube and WaveBird**, **Xbox Adaptive Controller**, and **PlayStation Access controller** support, with matching button prompts.
 - **VR virtual screen:** Play H.A.W.X on an optional virtual screen with supported headsets.
 - Choose the Guide’s language under **Game Settings → Display → Language**, or follow your system language. The game’s own text uses it in English, French, German, Italian and Spanish, and stays in English otherwise.
-- Fine-tune the picture with fullscreen, borderless, or windowed mode, a choice of monitor, **Skip Intro Videos**, DirectX 12 or Vulkan rendering, FXAA, anisotropic filtering, VSync, 60 FPS gameplay, and render resolutions up to 8K.
+- Fine-tune the picture with fullscreen, borderless, or windowed mode, a choice of monitor, **Skip Intro Videos**, DirectX 12 or Vulkan rendering, FXAA, anisotropic filtering, VSync, a frame rate setting from 30 up to 240 FPS (how high it runs depends on your PC), and render resolutions up to 8K.
 - Enable **HDR output** in **Graphics** on a compatible display, with adjustable HDR reference white and SDR fallback.
 - Color-vision options include settings for deuteranopia, protanopia, and tritanopia, along with mono audio and high contrast modes.
 

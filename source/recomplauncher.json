@@ -699,6 +699,30 @@
           "set": {
             "hawx/frame_rate": "\"60\""
           }
+        },
+        {
+          "label": "120 FPS",
+          "set": {
+            "hawx/frame_rate": "\"120\""
+          }
+        },
+        {
+          "label": "144 FPS",
+          "set": {
+            "hawx/frame_rate": "\"144\""
+          }
+        },
+        {
+          "label": "165 FPS",
+          "set": {
+            "hawx/frame_rate": "\"165\""
+          }
+        },
+        {
+          "label": "240 FPS",
+          "set": {
+            "hawx/frame_rate": "\"240\""
+          }
         }
       ],
       "defaults": {
@@ -897,6 +921,610 @@
       ],
       "defaults": {
         "hid/vibration": "true"
+      }
+    },
+    {
+      "id": "vibration_strength",
+      "label": "Vibration strength",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "25%",
+          "set": {
+            "hawx_controls/vibration_strength": "0.25"
+          }
+        },
+        {
+          "label": "50%",
+          "set": {
+            "hawx_controls/vibration_strength": "0.5"
+          }
+        },
+        {
+          "label": "75%",
+          "set": {
+            "hawx_controls/vibration_strength": "0.75"
+          }
+        },
+        {
+          "label": "100%",
+          "set": {
+            "hawx_controls/vibration_strength": "1.0"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/vibration_strength": "1.0"
+      }
+    },
+    {
+      "id": "stick_x",
+      "label": "Horizontal stick sensitivity",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "50%",
+          "set": {
+            "hawx_controls/stick_sensitivity_x": "0.5"
+          }
+        },
+        {
+          "label": "75%",
+          "set": {
+            "hawx_controls/stick_sensitivity_x": "0.75"
+          }
+        },
+        {
+          "label": "100%",
+          "set": {
+            "hawx_controls/stick_sensitivity_x": "1.0"
+          }
+        },
+        {
+          "label": "125%",
+          "set": {
+            "hawx_controls/stick_sensitivity_x": "1.25"
+          }
+        },
+        {
+          "label": "150%",
+          "set": {
+            "hawx_controls/stick_sensitivity_x": "1.5"
+          }
+        },
+        {
+          "label": "200%",
+          "set": {
+            "hawx_controls/stick_sensitivity_x": "2.0"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/stick_sensitivity_x": "1.0"
+      }
+    },
+    {
+      "id": "stick_y",
+      "label": "Vertical stick sensitivity",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "50%",
+          "set": {
+            "hawx_controls/stick_sensitivity_y": "0.5"
+          }
+        },
+        {
+          "label": "75%",
+          "set": {
+            "hawx_controls/stick_sensitivity_y": "0.75"
+          }
+        },
+        {
+          "label": "100%",
+          "set": {
+            "hawx_controls/stick_sensitivity_y": "1.0"
+          }
+        },
+        {
+          "label": "125%",
+          "set": {
+            "hawx_controls/stick_sensitivity_y": "1.25"
+          }
+        },
+        {
+          "label": "150%",
+          "set": {
+            "hawx_controls/stick_sensitivity_y": "1.5"
+          }
+        },
+        {
+          "label": "200%",
+          "set": {
+            "hawx_controls/stick_sensitivity_y": "2.0"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/stick_sensitivity_y": "1.0"
+      }
+    },
+    {
+      "id": "left_deadzone",
+      "label": "Left stick deadzone",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "0%",
+          "set": {
+            "hid/left_stick_deadzone": "0.0"
+          }
+        },
+        {
+          "label": "5%",
+          "set": {
+            "hid/left_stick_deadzone": "0.05"
+          }
+        },
+        {
+          "label": "10%",
+          "set": {
+            "hid/left_stick_deadzone": "0.1"
+          }
+        },
+        {
+          "label": "15%",
+          "set": {
+            "hid/left_stick_deadzone": "0.15"
+          }
+        },
+        {
+          "label": "20%",
+          "set": {
+            "hid/left_stick_deadzone": "0.2"
+          }
+        },
+        {
+          "label": "25%",
+          "set": {
+            "hid/left_stick_deadzone": "0.25"
+          }
+        },
+        {
+          "label": "30%",
+          "set": {
+            "hid/left_stick_deadzone": "0.3"
+          }
+        }
+      ],
+      "defaults": {
+        "hid/left_stick_deadzone": "0.0"
+      }
+    },
+    {
+      "id": "right_deadzone",
+      "label": "Right stick deadzone",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "0%",
+          "set": {
+            "hid/right_stick_deadzone": "0.0"
+          }
+        },
+        {
+          "label": "5%",
+          "set": {
+            "hid/right_stick_deadzone": "0.05"
+          }
+        },
+        {
+          "label": "10%",
+          "set": {
+            "hid/right_stick_deadzone": "0.1"
+          }
+        },
+        {
+          "label": "15%",
+          "set": {
+            "hid/right_stick_deadzone": "0.15"
+          }
+        },
+        {
+          "label": "20%",
+          "set": {
+            "hid/right_stick_deadzone": "0.2"
+          }
+        },
+        {
+          "label": "25%",
+          "set": {
+            "hid/right_stick_deadzone": "0.25"
+          }
+        },
+        {
+          "label": "30%",
+          "set": {
+            "hid/right_stick_deadzone": "0.3"
+          }
+        }
+      ],
+      "defaults": {
+        "hid/right_stick_deadzone": "0.0"
+      }
+    },
+    {
+      "id": "left_trigger",
+      "label": "Left trigger deadzone",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "0%",
+          "set": {
+            "hawx_controls/left_trigger_deadzone": "0.0"
+          }
+        },
+        {
+          "label": "5%",
+          "set": {
+            "hawx_controls/left_trigger_deadzone": "0.05"
+          }
+        },
+        {
+          "label": "10%",
+          "set": {
+            "hawx_controls/left_trigger_deadzone": "0.1"
+          }
+        },
+        {
+          "label": "20%",
+          "set": {
+            "hawx_controls/left_trigger_deadzone": "0.2"
+          }
+        },
+        {
+          "label": "30%",
+          "set": {
+            "hawx_controls/left_trigger_deadzone": "0.3"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/left_trigger_deadzone": "0.0"
+      }
+    },
+    {
+      "id": "right_trigger",
+      "label": "Right trigger deadzone",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "0%",
+          "set": {
+            "hawx_controls/right_trigger_deadzone": "0.0"
+          }
+        },
+        {
+          "label": "5%",
+          "set": {
+            "hawx_controls/right_trigger_deadzone": "0.05"
+          }
+        },
+        {
+          "label": "10%",
+          "set": {
+            "hawx_controls/right_trigger_deadzone": "0.1"
+          }
+        },
+        {
+          "label": "20%",
+          "set": {
+            "hawx_controls/right_trigger_deadzone": "0.2"
+          }
+        },
+        {
+          "label": "30%",
+          "set": {
+            "hawx_controls/right_trigger_deadzone": "0.3"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/right_trigger_deadzone": "0.0"
+      }
+    },
+    {
+      "id": "gyro",
+      "label": "Gyro aiming (DualSense, Switch)",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hawx_controls/gyro_aim": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hawx_controls/gyro_aim": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/gyro_aim": "false"
+      }
+    },
+    {
+      "id": "gyro_sensitivity",
+      "label": "Gyro sensitivity",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "50%",
+          "set": {
+            "hawx_controls/gyro_sensitivity": "0.5"
+          }
+        },
+        {
+          "label": "75%",
+          "set": {
+            "hawx_controls/gyro_sensitivity": "0.75"
+          }
+        },
+        {
+          "label": "100%",
+          "set": {
+            "hawx_controls/gyro_sensitivity": "1.0"
+          }
+        },
+        {
+          "label": "150%",
+          "set": {
+            "hawx_controls/gyro_sensitivity": "1.5"
+          }
+        },
+        {
+          "label": "200%",
+          "set": {
+            "hawx_controls/gyro_sensitivity": "2.0"
+          }
+        },
+        {
+          "label": "300%",
+          "set": {
+            "hawx_controls/gyro_sensitivity": "3.0"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/gyro_sensitivity": "1.0"
+      }
+    },
+    {
+      "id": "mouse_aim",
+      "label": "Mouse aim",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hid/mnk_mouse": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hid/mnk_mouse": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hid/mnk_mouse": "false"
+      }
+    },
+    {
+      "id": "mouse_raw",
+      "label": "Raw mouse input",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hawx_controls/mouse_raw": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hawx_controls/mouse_raw": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/mouse_raw": "true"
+      }
+    },
+    {
+      "id": "mouse_x",
+      "label": "Horizontal mouse sensitivity",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "25%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_x": "0.25"
+          }
+        },
+        {
+          "label": "50%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_x": "0.5"
+          }
+        },
+        {
+          "label": "75%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_x": "0.75"
+          }
+        },
+        {
+          "label": "100%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_x": "1.0"
+          }
+        },
+        {
+          "label": "150%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_x": "1.5"
+          }
+        },
+        {
+          "label": "200%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_x": "2.0"
+          }
+        },
+        {
+          "label": "300%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_x": "3.0"
+          }
+        },
+        {
+          "label": "500%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_x": "5.0"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/mouse_sensitivity_x": "1.0"
+      }
+    },
+    {
+      "id": "mouse_y",
+      "label": "Vertical mouse sensitivity",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "25%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_y": "0.25"
+          }
+        },
+        {
+          "label": "50%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_y": "0.5"
+          }
+        },
+        {
+          "label": "75%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_y": "0.75"
+          }
+        },
+        {
+          "label": "100%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_y": "1.0"
+          }
+        },
+        {
+          "label": "150%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_y": "1.5"
+          }
+        },
+        {
+          "label": "200%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_y": "2.0"
+          }
+        },
+        {
+          "label": "300%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_y": "3.0"
+          }
+        },
+        {
+          "label": "500%",
+          "set": {
+            "hawx_controls/mouse_sensitivity_y": "5.0"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/mouse_sensitivity_y": "1.0"
+      }
+    },
+    {
+      "id": "mouse_invert",
+      "label": "Invert mouse Y",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hawx_controls/mouse_invert_y": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hawx_controls/mouse_invert_y": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/mouse_invert_y": "false"
+      }
+    },
+    {
+      "id": "mouse_accel",
+      "label": "Mouse acceleration",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hawx_controls/mouse_acceleration": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hawx_controls/mouse_acceleration": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/mouse_acceleration": "false"
+      }
+    },
+    {
+      "id": "mouse_smooth",
+      "label": "Mouse smoothing",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hawx_controls/mouse_smoothing": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hawx_controls/mouse_smoothing": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx_controls/mouse_smoothing": "false"
       }
     }
   ]

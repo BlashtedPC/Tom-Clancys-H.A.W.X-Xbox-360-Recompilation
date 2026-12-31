@@ -124,6 +124,10 @@ rex::Result<void> Install(rex::ui::IUISystem& ui, Config config);
 
 void Shutdown();
 
+// The app's own shaping of the pad the game is about to read (XINPUT_STATE, big-endian), called on the game's
+// thread while the Guide is closed. Set it before the title starts.
+void SetPadFilter(void (*filter)(uint32_t user, uint8_t* state));
+
 // True while the Guide or the sign-in screen is up; game input should be held.
 bool IsOpen();
 

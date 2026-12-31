@@ -35,7 +35,12 @@ rexglue_guide::Config MakeConfig(const std::filesystem::path& data_root,
          {"ui.fullscreen", "ui.resolution", "hawx.render_resolution", "hawx.frame_rate", "gpu.vsync", 
            "gpu.anisotropic_override",
           "gpu.xenos.present_letterbox", "gpu.xenos.swap_post_effect", "hid.vibration", "hid.left_stick_deadzone",
-          "hid.right_stick_deadzone", "hid.mnk_mode", "hid.mnk_sensitivity"}) {
+          "hid.right_stick_deadzone", "hid.mnk_mode",
+          "hawx_controls.vibration_strength", "hawx_controls.stick_sensitivity_x", "hawx_controls.stick_sensitivity_y",
+          "hawx_controls.left_trigger_deadzone", "hawx_controls.right_trigger_deadzone", "hawx_controls.gyro_aim",
+          "hawx_controls.gyro_sensitivity", "hawx_controls.mouse_raw", "hawx_controls.mouse_sensitivity_x",
+          "hawx_controls.mouse_sensitivity_y", "hawx_controls.mouse_invert_y", "hawx_controls.mouse_acceleration",
+          "hawx_controls.mouse_smoothing"}) {
       if (name == shown) return true;
     }
     return false;

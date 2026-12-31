@@ -33,6 +33,6 @@ target_link_libraries(hawx PRIVATE hawx_common)
 
 include(guide/CMakeLists.txt)
 rexglue_guide_attach(hawx)
-target_sources(hawx PRIVATE src/hawx_guide_adapter.cpp src/hawx_hud.cpp)
+target_sources(hawx PRIVATE src/hawx_guide_adapter.cpp src/hawx_hud.cpp src/hawx_controls.cpp)
 target_include_directories(hawx PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/private-include")
 target_link_libraries(hawx PRIVATE SDL3::SDL3)

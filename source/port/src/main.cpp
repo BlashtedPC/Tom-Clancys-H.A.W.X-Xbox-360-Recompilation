@@ -21,6 +21,7 @@
 #include <rexglue_guide/guide.h>
 
 #include "generated/default/hawx_init.h"
+#include "hawx_controls.h"
 #include "hawx_hud.h"
 #include "hawx_dlc.h"
 #include "hawx_skip_intro.h"
@@ -65,7 +66,7 @@ class DisplaySettings final : public rex::SettingOwner {
   DisplaySettings() : SettingOwner("hawx") {}
   REX_SETTING(std::string, render_resolution, "auto",
               "Render resolution: auto (desktop), 720p, 1080p, 1440p, 4k, 5k or 8k", rex::kRequiresRestart);
-  REX_SETTING(std::string, frame_rate, "60", "Frame rate lock: 30 or 60 FPS");
+  REX_SETTING(std::string, frame_rate, "60", "Frame rate lock: 30, 60, 120, 144, 165 or 240 FPS");
   REX_SETTING(std::string, language, "system", "Language: system, or a code such as en, ja, de, zh or ar",
               rex::kRequiresRestart);
   REX_SETTING(bool, skip_intro, false, "Skip Intro Videos", rex::kRequiresRestart);
@@ -131,12 +132,22 @@ class HawxApp : public rex::app::TitleApp {
     follow_resolution_ = display_settings.render_resolution.OnChange(apply);
     // Not Lock(): the player can switch between 30 and 60 while the game runs.
     const auto pace = [this](const std::string& choice) {
-      auto& limit = GetGraphics().GetSettings().frame_limit;
-      if (auto set = limit.SetText(rex::SettingLayer::kRuntime, choice == "30" ? "30" : "60"); !set)
+      const bool fast = choice == "120" || choice == "144" || choice == "165" || choice == "240";
+      auto& graphics = GetGraphics().GetSettings();
+      if (auto set = graphics.frame_limit.SetText(rex::SettingLayer::kRuntime,
+                                                  fast || choice == "30" ? choice : std::string("60")); !set)
+        REXSYS_WARN("{}", set.error().GetDescription());
+      // The guest's vertical blank holds the game to 60 unless it is raised with the limit.
+      if (auto set = graphics.vblank_rate.SetText(rex::SettingLayer::kRuntime, fast ? choice : std::string("0")); !set)
         REXSYS_WARN("{}", set.error().GetDescription());
     };
     pace(display_settings.frame_rate.Get());
     follow_frame_rate_ = display_settings.frame_rate.OnChange(pace);
+    result = hawx::controls::RegisterSettings(settings);
+    if (!result) return result;
+    // The mouse is turned into stick movement by hawx_controls.cpp, with its own settings.
+    (void)settings.SetText(rex::SettingLayer::kLock, "hid.mnk_sensitivity", "0.01");
+    rexglue_guide::SetPadFilter(hawx::controls::AdjustPad);
     return hawx::guide::RegisterSettings(settings);
   }
 

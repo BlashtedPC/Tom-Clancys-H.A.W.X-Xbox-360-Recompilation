@@ -556,6 +556,12 @@ void ClearKeyboardPad() {
   g_keyboard_pad = {};
 }
 
+namespace {
+void (*g_pad_filter)(uint32_t, uint8_t*) = nullptr;
+}
+
+void SetPadFilter(void (*filter)(uint32_t, uint8_t*)) { g_pad_filter = filter; }
+
 }  // namespace rexglue_guide
 
 // XamInputGetState(user, flags, XINPUT_STATE*): the runtime's, with what each
@@ -584,6 +590,8 @@ extern "C" REX_FUNC(__imp__XamInputGetState) {
     // Keep the packet number and connection status. Clear XINPUT_GAMEPAD
     // after recording the real pad state for the Guide.
     std::memset(state + 4, 0, 12);
+  } else if (rexglue_guide::g_pad_filter) {
+    rexglue_guide::g_pad_filter(user, state);
   }
 }
 
