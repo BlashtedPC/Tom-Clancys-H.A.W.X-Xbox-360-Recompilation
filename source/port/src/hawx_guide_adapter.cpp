@@ -9,6 +9,8 @@
 #include <rexglue_guide/guide.h>
 
 #include "hawx_guide_settings.h"
+#include "hawx_dlc.h"
+#include "../guide/lang/guide_lang.h"
 #include "../guide/src/hawx_recent_players.h"
 
 namespace hawx::guide {
@@ -57,7 +59,17 @@ void AddMenus(const std::filesystem::path& settings_file) {
                             .unsupported = std::string("This game does not support ") + what + "."});
   };
   lacking("hawx.progression", "Progression", MenuPlace::kGamesRow, "progression yet");
-  lacking("hawx.download_content", "Download Content", MenuPlace::kGamesRow, "downloadable content yet");
+  // The packs loaded from the player's DLC folder.
+  rexglue_guide::AddMenu({.id = "hawx.download_content", .title = "Download Content", .place = MenuPlace::kGamesRow,
+                          .build = [](rexglue_guide::Menu& menu) {
+    const auto packs = hawx::dlc::Names();
+    if (packs.empty()) menu.Text("No DLC or mods found.");
+    for (const auto& name : packs) menu.Text(name);
+    std::string folder = guide_lang::Trs("DLC/Mods Folder: {}");
+    if (const auto at = folder.find("{}"); at != std::string::npos)
+      folder.replace(at, 2, rex::string::PathToUTF8(hawx::dlc::mods_folder));
+    menu.Text(folder, rexglue_guide::Menu::Tone::kDim);
+  }});
   lacking("hawx.my_avatars", "My Avatars", MenuPlace::kGamesRow, "avatars");
   auto settings = std::make_shared<GameSettings>(settings_file);
   rexglue_guide::AddMenu({.id = "hawx.game_settings", .title = "Game Settings", .place = MenuPlace::kSettingsRow,

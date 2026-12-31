@@ -15,11 +15,13 @@ namespace hawx::dlc {
 
 inline std::mutex mutex;
 inline std::vector<std::string> names;  // for the Guide's Download Content page
+inline std::filesystem::path mods_folder;
 
 inline void Install(rex::xam::IContentManager& content, const std::filesystem::path& folder) {
   constexpr u32 kTitleId = 0x55530816;
   std::error_code error;
-  std::filesystem::create_directories(folder / "Mods", error);
+  mods_folder = (folder / "Mods").lexically_normal().make_preferred();
+  std::filesystem::create_directories(mods_folder, error);
   std::vector<std::string> found, files;
   for (std::filesystem::recursive_directory_iterator file(folder, error), end; !error && file != end;
        file.increment(error)) {
