@@ -143,6 +143,10 @@ class HawxApp : public rex::app::TitleApp {
     };
     pace(display_settings.frame_rate.Get());
     follow_frame_rate_ = display_settings.frame_rate.OnChange(pace);
+    // The game has one 16:9 layout and squeezes it for any other screen it is told about, so it is
+    // always told 720p: other screen shapes get black bars instead of a stretched picture.
+    (void)settings.SetText(rex::SettingLayer::kLock, "ui.video_mode_width", "1280");
+    (void)settings.SetText(rex::SettingLayer::kLock, "ui.video_mode_height", "720");
     result = hawx::controls::RegisterSettings(settings);
     if (!result) return result;
     // The mouse is turned into stick movement by hawx_controls.cpp, with its own settings.

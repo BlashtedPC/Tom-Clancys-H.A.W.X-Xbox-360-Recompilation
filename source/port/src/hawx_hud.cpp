@@ -76,10 +76,14 @@ class HudDialog final : public rex::ui::DialogBase {
     if (label.empty() || !view || view->WorkSize.x <= 0 || view->WorkSize.y <= 0) return true;
     auto* font = ImGui::GetFont();
     // 0.85 of the earlier size, as in every recomp.
-    const float scale = std::clamp(view->WorkSize.y / 540.0f, 0.6f, 8.0f) * 0.85f;
+    // The game's 16:9 picture: black bars lie outside it on other screen shapes.
+    ImVec2 picture = view->WorkSize, corner = view->WorkPos;
+    if (picture.x * 9 > picture.y * 16) picture.x = picture.y * 16 / 9, corner.x += (view->WorkSize.x - picture.x) / 2;
+    else picture.y = picture.x * 9 / 16, corner.y += (view->WorkSize.y - picture.y) / 2;
+    const float scale = std::clamp(picture.y / 540.0f, 0.6f, 8.0f) * 0.85f;
     const float size = 13 * scale;
     const float width = font->CalcTextSizeA(size, FLT_MAX, 0, label.c_str()).x + 18 * scale;
-    const ImVec2 start{view->WorkPos.x + view->WorkSize.x - 16 * scale - width, view->WorkPos.y + 10 * scale};
+    const ImVec2 start{corner.x + picture.x - 16 * scale - width, corner.y + 10 * scale};
     const ImVec2 end{start.x + width, start.y + size + 8 * scale};
     auto* draw = ImGui::GetBackgroundDrawList();
     draw->AddRectFilled(start, end, IM_COL32(4, 18, 20, 215), 5 * scale);
