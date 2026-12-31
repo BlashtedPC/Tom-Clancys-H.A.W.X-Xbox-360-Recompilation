@@ -290,10 +290,57 @@ void Complete(PPCContext& ctx, uint32_t overlapped, uint32_t result) {
     dispatcher->Complete(overlapped, {.result=result});
     return Return(ctx, kIoPending);
   }
+  // The title reads GetLastError after a call with no OVERLAPPED. A stale value
+  // there made a successful XSessionJoinRemote look failed, so a host in the
+  // first lobby seat refused every joiner.
+  if (auto* threads = REX_INTERFACE(rex::kernel::IThreadRegistry))
+    threads->GetCallingThread()->SetLastError(result);
   Return(ctx, result);
 }
 
 // ----------------------------------------------------------- XGI handlers --
+
+// The game advertises one lobby per host. A lobby left behind (the app closed or
+// killed while hosting) stays listed on the server, so keep only the last one
+// listed for each host, and delete this account's own leftovers. `hosting` is
+// the lobby this device hosts now, if any.
+json OneLobbyPerHost(const json& sessions, const std::string& hosting) {
+  json kept = json::array();
+  if (!sessions.is_array()) return kept;
+  const auto account = live::Snapshot();
+  std::map<uint64_t, size_t> hosts;
+  for (const json& entry : sessions) {
+    if (!entry.is_object()) continue;
+    const auto host = entry.find("host");
+    uint64_t xuid = 0;
+    if (host != entry.end() && host->is_object()) {
+      const auto field = host->find("xuid");
+      if (field != host->end() && field->is_string())
+        xuid = std::strtoull(field->get_ref<const std::string&>().c_str(), nullptr, 16);
+    }
+    if (xuid && account.signed_in && xuid == account.me.xuid) {
+      const auto raw = entry.find("info");
+      if (raw == entry.end() || !raw->is_string()) continue;
+      const auto info = Unhex(raw->get_ref<const std::string&>());
+      if (info.size() != 60) continue;
+      if (const auto id = Hex(info.data(), 8); id != hosting) {
+        const auto gone = Api(account, "DELETE", "/api/sessions/" + id);
+        REXSYS_INFO("H.A.W.X removed a leftover lobby {} ({})", id, gone.status);
+      }
+      continue;  // never offer this account its own lobby
+    }
+    if (xuid) {
+      if (const auto it = hosts.find(xuid); it != hosts.end()) {
+        kept[it->second] = entry;
+        continue;
+      }
+      hosts.emplace(xuid, kept.size());
+    }
+    kept.push_back(entry);
+  }
+  return kept;
+}
+
 
 uint32_t SessionCreate(const uint8_t* buf) {
   const uint32_t handle = Load32(buf + 0);
@@ -336,6 +383,10 @@ uint32_t SessionCreate(const uint8_t* buf) {
         REXSYS_WARN("UNO could not retire a superseded lobby ({})", retired.status);
       }
     }
+    // Lobbies this account left behind (a closed or crashed game) stop being listed.
+    const auto listed = Api("GET", "/api/sessions?title_id=" + TitleId());
+    const json body = json::parse(listed.body, nullptr, false);
+    if (listed.status == 200 && body.is_object()) OneLobbyPerHost(body.value("sessions", json::array()), next_id);
   }
   g_sessions[handle] = s;
   REXSYS_INFO("RexLiveless: XSessionCreate {} flags {:08X} session {}", s.host ? "host" : "join", flags, Hex(s.info, 8));
@@ -592,6 +643,14 @@ uint32_t SessionSearch(const uint8_t* buf) {
       sessions = json::parse(r.body).value("sessions", json::array());
     } catch (...) {
     }
+  }
+  {
+    std::string hosting;
+    {
+      std::lock_guard lock(g_mutex);
+      hosting = g_hosted_id;
+    }
+    sessions = OneLobbyPerHost(sessions, hosting);
   }
   const auto capacity = (out_size - kSearchHeaderSize) / kSearchResultSize;
   const auto inspected = std::min({sessions.size(), size_t(max_results), size_t(capacity)});

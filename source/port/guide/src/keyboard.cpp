@@ -274,7 +274,8 @@ char16_t Keyboard::KeyChar(int row, int col) const {
   const char16_t* keys = kPageRows[int(page_)][row - 1];
   if (!keys[0]) return 0;
   const char16_t c = keys[col - 1];
-  return caps_ && CapsEnabled() ? Upper(c) : c;
+  // Shift held gives the other case, as on a physical keyboard.
+  return (caps_ != ImGui::GetIO().KeyShift) && CapsEnabled() ? Upper(c) : c;
 }
 
 void Keyboard::BuildTargets() {
@@ -490,7 +491,8 @@ void Keyboard::PollKeys(ImGuiIO& io) {
     if (c < 0x20 || c == 0x7F || (c >= 0xD800 && c < 0xE000) || c > 0xFFFF) continue;
     const char32_t typed_char = LatinOnly() ? English(c) : char32_t(c);
     if (!typed_char) continue;
-    Insert(char16_t(typed_char));
+    // Some platforms send the unshifted letter while Shift is held.
+    Insert(char16_t(io.KeyShift && typed_char >= 'a' && typed_char <= 'z' ? typed_char - 'a' + 'A' : typed_char));
     typed = true;
   }
   auto key = [](ImGuiKey k, bool repeat) { return ImGui::IsKeyPressed(k, repeat); };
@@ -663,7 +665,13 @@ void Keyboard::Draw(ImDrawList* dl, Textures& textures, ImVec2 display, bool dim
   dl->AddLine(P(0.0f, kUpperH), P(kPanelW, kUpperH), Mix(body, Rgb(255, 255, 255), 0.6f), std::max(1.0f, 2.0f * s));
 
   if (!request_.description.empty()) {
-    guide_lang::AddText(*dl, font, 30.0f * s, P(50.0f, 46.0f), color::kText, guide_lang::Trs(request_.description).c_str(), nullptr, 1250.0f * s);
+    // A long prompt shrinks until it fits above the text field.
+    const std::string prompt = guide_lang::Trs(request_.description);
+    float prompt_size = 30.0f;
+    while (prompt_size > 18.0f &&
+           font->CalcTextSizeA(prompt_size * s, FLT_MAX, 1250.0f * s, prompt.c_str()).y > (kFieldY - 56.0f) * s)
+      prompt_size -= 1.0f;
+    guide_lang::AddText(*dl, font, prompt_size * s, P(50.0f, 46.0f), color::kText, prompt.c_str(), nullptr, 1250.0f * s);
   }
 
   // The text field, scrolled to keep the caret in view.
