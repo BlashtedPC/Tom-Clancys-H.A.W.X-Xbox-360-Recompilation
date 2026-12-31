@@ -127,9 +127,9 @@ class GameSettings {
           {"4k", "3840 x 2160"}, {"5k", "5120 x 2880"}, {"8k", "7680 x 4320"}}},
         {"hawx.frame_rate", {{"30", "30 FPS"}, {"60", "60 FPS"}}},
         {"gpu.driver", {{"d3d12", "Direct3D 12"}, {"vulkan", "Vulkan"}}},
-        {"gpu.xenos.swap_post_effect", {{"none", "Off"}, {"fxaa", "On"}, {"fxaa_extreme", "Strong"}}},
+        {"gpu.xenos.swap_post_effect", {{"none", "Off"}, {"fxaa", "On"}}},
         {"gpu.anisotropic_override",
-         {{"-1", "Game Default"}, {"0", "Off"}, {"1", "1x"}, {"2", "2x"}, {"3", "4x"}, {"4", "8x"}, {"5", "16x"}}},
+         {{"0", "Off"}, {"2", "2x"}, {"3", "4x"}, {"4", "8x"}, {"5", "16x"}}},
     };
     for (const Named& entry : named)
       if (key == entry.key) return &entry;
