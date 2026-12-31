@@ -120,6 +120,11 @@ if (!$haveGame) {
     Remove-Own 'game\$SystemUpdate'
 }
 Write-Host '== Game verified'
+# RecompLauncher shows the game's own achievements from this.
+$metadata = Join-Path $install 'metadata'
+if (!(Test-Path -LiteralPath (Join-Path $metadata 'achievements.toml'))) {
+    Invoke-Step 'Reading the achievements' $rexglue @('init', 'achievements', (Join-Path $game 'default.xex'), '--output-dir', $metadata)
+}
 Copy-Item -LiteralPath (Join-Path $package 'port') -Destination (Join-Path $install 'port') -Recurse
 
 # 5. Translate and compile

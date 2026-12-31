@@ -1,0 +1,312 @@
+{
+  "size": 19633,
+  "modified": 1798681965,
+  "sha256": "61b5c30eee3bf6558681db365f181b45637823ed44becc7e6d43c1b756083dd7",
+  "table": {
+    "title_id": "55530816",
+    "achievements": [
+      {
+        "id": 15,
+        "title": "Operation Ghost Rider",
+        "description": "Finish the 1st mission of the Campaign on Normal, Hard, or Elite difficulty setting.",
+        "gamerscore": 5
+      },
+      {
+        "id": 16,
+        "title": "Team player",
+        "description": "Complete a mission on coop mode.",
+        "gamerscore": 10
+      },
+      {
+        "id": 17,
+        "title": "Operation Adder",
+        "description": "Unlock and finish the 2nd mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 18,
+        "title": "Operation Cobalt",
+        "description": "Unlock and finish the 3rd mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 19,
+        "title": "Operation Blacklight",
+        "description": "Unlock and finish the 4th mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 20,
+        "title": "OFF certification",
+        "description": "Unlock and finish the 5th mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 21,
+        "title": "Operation Glass Hammer",
+        "description": "Unlock and finish the 6th mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 22,
+        "title": "Operation Backfire",
+        "description": "Unlock and finish the 7th mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 23,
+        "title": "Operation Ulysses",
+        "description": "Unlock and finish the 8th mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 24,
+        "title": "Operation Stiletto",
+        "description": "Unlock and finish the 9th mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 25,
+        "title": "Operation Red Eagle",
+        "description": "Unlock and finish the 10th mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 26,
+        "title": "Operation Torchlight",
+        "description": "Unlock and finish the 11th mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 27,
+        "title": "Operation Iron Arrow",
+        "description": "Unlock and finish the 12th mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 28,
+        "title": "Operation Backhand",
+        "description": "Unlock and finish the 14th mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 29,
+        "title": "Operation Thunderbolt",
+        "description": "Unlock and finish the 15th mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 30,
+        "title": "Operation Wildhorse",
+        "description": "Unlock and finish the 16th mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 31,
+        "title": "Operation Javelin",
+        "description": "Unlock and finish the 17th mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 32,
+        "title": "Operation Twilight",
+        "description": "Unlock and finish the 18th mission of the Campaign on Normal, Hard, or Elite.",
+        "gamerscore": 15
+      },
+      {
+        "id": 33,
+        "title": "Practice makes perfect",
+        "description": "Spend 1 hour flying in Assistance OFF mode.",
+        "gamerscore": 15
+      },
+      {
+        "id": 34,
+        "title": "Afterburner",
+        "description": "Fly faster than Mach 2 for 1 hour in campaign.",
+        "gamerscore": 15
+      },
+      {
+        "id": 35,
+        "title": "Campaign Complete: Normal",
+        "description": "Finish the Campaign on Normal.",
+        "gamerscore": 30
+      },
+      {
+        "id": 36,
+        "title": "General of the Airforce",
+        "description": "Become \"General of the Airforce\" (level 40)",
+        "gamerscore": 50
+      },
+      {
+        "id": 37,
+        "title": "The hard way",
+        "description": "Finish the Campaign on Hard (unlocks achievement for Normal, if not earned).",
+        "gamerscore": 60
+      },
+      {
+        "id": 38,
+        "title": "Extreme challenge",
+        "description": "Finish the Campaign on Elite (unlocks achievements for Normal and Hard, if not earned).",
+        "gamerscore": 90
+      },
+      {
+        "id": 39,
+        "title": "TDM rookie",
+        "description": "Win a Team Deathmatch game.",
+        "gamerscore": 10
+      },
+      {
+        "id": 40,
+        "title": "Support ace",
+        "description": "Call in every support element at least once.",
+        "gamerscore": 10
+      },
+      {
+        "id": 41,
+        "title": "Cannon ace",
+        "description": "Destroy 50 enemies with the cannon in multiplayer matches.",
+        "gamerscore": 15
+      },
+      {
+        "id": 42,
+        "title": "Joint Strike missile ace",
+        "description": "Score 135 kills with Joint Strike missiles in multiplayer matches.",
+        "gamerscore": 15
+      },
+      {
+        "id": 43,
+        "title": "Multi Target AA missile ace",
+        "description": "Score 100 kills with Multi Target AA missiles in multiplayer matches.",
+        "gamerscore": 15
+      },
+      {
+        "id": 44,
+        "title": "Radar-Guided missile ace",
+        "description": "Score 75 kills with Radar Guided missiles in multiplayer matches.",
+        "gamerscore": 15
+      },
+      {
+        "id": 45,
+        "title": "All Aspect missile ace",
+        "description": "Score 75 kills with All Aspect missiles in multiplayer matches.",
+        "gamerscore": 15
+      },
+      {
+        "id": 46,
+        "title": "Deflector ace",
+        "description": "Deflect 150 missiles from friendly planes.",
+        "gamerscore": 15
+      },
+      {
+        "id": 47,
+        "title": "Wing ace pilot",
+        "description": "Remain the Team Ace for a total time of 20 minutes.",
+        "gamerscore": 15
+      },
+      {
+        "id": 48,
+        "title": "Versatile pilot",
+        "description": "Obtain an end-match award 20 times.",
+        "gamerscore": 15
+      },
+      {
+        "id": 49,
+        "title": "Christine",
+        "description": "Kill 100 opponents using the same plane in multiplayer matches.",
+        "gamerscore": 15
+      },
+      {
+        "id": 50,
+        "title": "Gladiator",
+        "description": "Participate in 100 Team Deathmatch games.",
+        "gamerscore": 15
+      },
+      {
+        "id": 51,
+        "title": "Not safe enough",
+        "description": "Kill an enemy with a missile while being jammed in a multiplayer match.",
+        "gamerscore": 15
+      },
+      {
+        "id": 52,
+        "title": "Ambush!",
+        "description": "Score a cannon kill while having Radar Suppression active in a multiplayer match.",
+        "gamerscore": 15
+      },
+      {
+        "id": 53,
+        "title": "Medic",
+        "description": "Repair 90 hp by using a single Repair Drone support",
+        "gamerscore": 15
+      },
+      {
+        "id": 54,
+        "title": "Unimpressed",
+        "description": "Score a kill with the Cannon while the enemy has Missile Suppression active.",
+        "gamerscore": 15
+      },
+      {
+        "id": 55,
+        "title": "Avoidance ace",
+        "description": "Dodge a total of 100 missiles without using flares in multiplayer matches.",
+        "gamerscore": 20
+      },
+      {
+        "id": 56,
+        "title": "Counter support ace",
+        "description": "Complete all counter support challenges.",
+        "gamerscore": 20
+      },
+      {
+        "id": 57,
+        "title": "Predator",
+        "description": "Score 5 kills on an enemy Team Ace using Radar Guided missiles.",
+        "gamerscore": 20
+      },
+      {
+        "id": 58,
+        "title": "Veteran",
+        "description": "Win 25 Team Deathmatch games.",
+        "gamerscore": 20
+      },
+      {
+        "id": 59,
+        "title": "Sitting ducks",
+        "description": "Kill 2 enemies with Multi Target AA missiles while they are affected by your EMP strike.",
+        "gamerscore": 25
+      },
+      {
+        "id": 60,
+        "title": "Point blank shot",
+        "description": "Hit a target that's closer than 3000m with a Radar Guided missile in multiplayer",
+        "gamerscore": 25
+      },
+      {
+        "id": 61,
+        "title": "Test pilot",
+        "description": "Play Team Deathmatch games using 30 different planes.",
+        "gamerscore": 30
+      },
+      {
+        "id": 62,
+        "title": "Risky stuff",
+        "description": "Recover from stall at an altitude of 30 meters or lower in Team Deathmatch.",
+        "gamerscore": 30
+      },
+      {
+        "id": 63,
+        "title": "Evasion ace",
+        "description": "Dodge 10 Radar-Guided missiles without using flares in multiplayer matches.",
+        "gamerscore": 50
+      },
+      {
+        "id": 64,
+        "title": "Wing leader",
+        "description": "Be the Match Leader for a total time of 20 minutes.",
+        "gamerscore": 15
+      }
+    ]
+  },
+  "error": null,
+  "metadata_source": "owned RexGlue-extracted title metadata"
+}

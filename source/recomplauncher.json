@@ -1,0 +1,414 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Tom Clancy's H.A.W.X (Xbox 360)",
+  "repo": "BlashtedPC/Tom-Clancys-H.A.W.X-Xbox-360-Recompilation",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Your Xbox 360 copy of H.A.W.X",
+      "help": "Select your own disc image (.iso), or the SVOD header file beside its .data folder (Europe/USA disc).",
+      "formats": [
+        {
+          "type": "file"
+        }
+      ],
+      "check": {
+        "ids": [
+          "55530816"
+        ]
+      }
+    },
+    {
+      "id": "update",
+      "role": "update",
+      "label": "Title Update #1",
+      "help": "The Title Update #1 package for Media ID 4177071D, or the ZIP holding it.",
+      "formats": [
+        {
+          "type": "file"
+        }
+      ]
+    }
+  ],
+  "start": {
+    "program": [
+      "hawx_prepare.exe"
+    ],
+    "args": [
+      "--play",
+      "--out={data}/hawx"
+    ],
+    "opens": "game"
+  },
+  "prepare": {
+    "program": [
+      "hawx_prepare.exe"
+    ],
+    "args": [
+      "--game={input:game}",
+      "--update={input:update}",
+      "--out={data}/hawx"
+    ],
+    "label": "Verifying your game and building H.A.W.X (may take a couple minutes)",
+    "done": [
+      "{data}/hawx/install-ready.txt",
+      "{data}/hawx/app/hawx.exe",
+      "{data}/hawx/game/default.xex",
+      "{data}/hawx/metadata/achievements.toml"
+    ]
+  },
+  "saves": [
+    "{data}/hawx/data/user",
+    "{data}/hawx/data/hawx.toml"
+  ],
+  "folders": {
+    "saves": [
+      {
+        "path": "{data}/hawx/data/user"
+      }
+    ],
+    "cache": [
+      {
+        "path": "{data}/hawx/data/cache"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{data}/hawx/data/logs"
+      }
+    ],
+    "game": [
+      {
+        "path": "{data}/hawx/game"
+      }
+    ],
+    "mods": [
+      {
+        "path": "{data}/hawx/data/DLC"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "saves",
+      "label": "Open Saves Folder",
+      "open": "saves"
+    },
+    {
+      "id": "logs",
+      "label": "Open Logs Folder",
+      "open": "logs"
+    },
+    {
+      "id": "mods",
+      "label": "Open DLC Folder",
+      "open": "mods"
+    }
+  ],
+  "config": [
+    {
+      "id": "main",
+      "format": "toml",
+      "file": [
+        {
+          "path": "{data}/hawx/data/hawx.toml"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "window_mode",
+      "label": "Window mode",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Windowed",
+          "set": {
+            "ui/fullscreen": "false"
+          }
+        },
+        {
+          "label": "Fullscreen",
+          "set": {
+            "ui/fullscreen": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "ui/fullscreen": "true"
+      }
+    },
+    {
+      "id": "resolution",
+      "label": "Render resolution",
+      "group": "Graphics",
+      "choices": [
+        {
+          "label": "Automatic (desktop resolution)",
+          "set": {
+            "hawx/render_resolution": "\"auto\""
+          }
+        },
+        {
+          "label": "720p (original)",
+          "set": {
+            "hawx/render_resolution": "\"720p\""
+          }
+        },
+        {
+          "label": "1080p",
+          "set": {
+            "hawx/render_resolution": "\"1080p\""
+          }
+        },
+        {
+          "label": "1440p",
+          "set": {
+            "hawx/render_resolution": "\"1440p\""
+          }
+        },
+        {
+          "label": "4K",
+          "set": {
+            "hawx/render_resolution": "\"4k\""
+          }
+        },
+        {
+          "label": "5K",
+          "set": {
+            "hawx/render_resolution": "\"5k\""
+          }
+        },
+        {
+          "label": "8K",
+          "set": {
+            "hawx/render_resolution": "\"8k\""
+          }
+        }
+      ],
+      "defaults": {
+        "hawx/render_resolution": "\"auto\""
+      },
+      "help": "The game was made for 720p and scales in whole steps. Restart to apply."
+    },
+    {
+      "id": "renderer",
+      "label": "Renderer",
+      "group": "Graphics",
+      "choices": [
+        {
+          "label": "DirectX 12",
+          "set": {
+            "gpu/driver": "\"d3d12\""
+          }
+        },
+        {
+          "label": "Vulkan",
+          "set": {
+            "gpu/driver": "\"vulkan\""
+          }
+        }
+      ],
+      "defaults": {
+        "gpu/driver": "\"d3d12\""
+      }
+    },
+    {
+      "id": "frame_rate",
+      "label": "Frame rate",
+      "group": "Graphics",
+      "choices": [
+        {
+          "label": "30 FPS",
+          "set": {
+            "hawx/frame_rate": "\"30\""
+          }
+        },
+        {
+          "label": "60 FPS",
+          "set": {
+            "hawx/frame_rate": "\"60\""
+          }
+        }
+      ],
+      "defaults": {
+        "hawx/frame_rate": "\"60\""
+      }
+    },
+    {
+      "id": "vsync",
+      "label": "VSync",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "gpu/vsync": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "gpu/vsync": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "gpu/vsync": "true"
+      }
+    },
+    {
+      "id": "anisotropic",
+      "label": "Anisotropic filtering",
+      "group": "Graphics",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "gpu/anisotropic_override": "0"
+          }
+        },
+        {
+          "label": "2x",
+          "set": {
+            "gpu/anisotropic_override": "2"
+          }
+        },
+        {
+          "label": "4x",
+          "set": {
+            "gpu/anisotropic_override": "3"
+          }
+        },
+        {
+          "label": "8x",
+          "set": {
+            "gpu/anisotropic_override": "4"
+          }
+        },
+        {
+          "label": "16x",
+          "set": {
+            "gpu/anisotropic_override": "5"
+          }
+        }
+      ],
+      "defaults": {
+        "gpu/anisotropic_override": "3"
+      }
+    },
+    {
+      "id": "fxaa",
+      "label": "FXAA",
+      "group": "Graphics",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "gpu.xenos/swap_post_effect": "\"none\""
+          }
+        },
+        {
+          "label": "Standard",
+          "set": {
+            "gpu.xenos/swap_post_effect": "\"fxaa\""
+          }
+        }
+      ],
+      "defaults": {
+        "gpu.xenos/swap_post_effect": "\"none\""
+      }
+    },
+    {
+      "id": "mono",
+      "label": "Mono audio",
+      "group": "Accessibility",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "apu.sdl/mono": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "apu.sdl/mono": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "apu.sdl/mono": "false"
+      }
+    },
+    {
+      "id": "vibration",
+      "label": "Controller vibration",
+      "group": "Controls",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hid/vibration": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hid/vibration": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hid/vibration": "true"
+      }
+    },
+    {
+      "id": "show_clock",
+      "label": "Show Clock",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hawx.hud/show_clock": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hawx.hud/show_clock": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx.hud/show_clock": "true"
+      }
+    },
+    {
+      "id": "show_fps",
+      "label": "FPS counter",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hawx.hud/show_fps": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hawx.hud/show_fps": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx.hud/show_fps": "true"
+      }
+    }
+  ]
+}
