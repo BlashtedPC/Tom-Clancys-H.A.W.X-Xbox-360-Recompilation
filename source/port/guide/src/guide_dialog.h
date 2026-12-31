@@ -23,6 +23,7 @@
 
 #include "backend.h"
 #include "guide_common.h"
+#include "HawxToastGate.h"
 #include "imgui.h"
 #include "input.h"
 #include "keyboard.h"
@@ -38,6 +39,8 @@ namespace rex::ui {
 }  // namespace rex::ui
 
 namespace rexglue_guide {
+
+bool HideNotifications();  // the "Hide Notifications" setting (guide.cpp)
 
 // App menus (AddMenu), in the order added. Any thread.
 std::vector<std::shared_ptr<const MenuDef>> AppMenus();
@@ -64,6 +67,7 @@ class GuideDialog final : public rex::ui::DialogBase, public rex::ui::IUIEventLi
   void OnDraw(ImGuiIO& io);
   // guide.cpp -----------------------------------------------------------------
   void Startup();
+  void CrossGameInvite();  // records this game, then takes an invite another one left
   // A player's account, made the first time it's needed. Player 1's lives in
   // the data folder itself (as before there were players); 2-4 in player2..4
   // below it, so each remembers its own.
@@ -195,9 +199,17 @@ class GuideDialog final : public rex::ui::DialogBase, public rex::ui::IUIEventLi
   void SignInDone(int user, const Result& r);
   void SignedInToast();
   void SignedInToast(int user);
+  uint64_t greeted_[live::kMaxUsers]{};  // who has had the "signed in" toast
   void PumpSignedInFriends();
   void QueueMailToast(int user, std::string sender, std::vector<uint64_t> ids);
   bool OpenAchievementToast(int user, int controller);
+  bool OpenNotificationToast(int user, int controller);
+  bool OpenToast(int user, int controller, float dt);  // whatever the front pop-up is about
+  // A pop-up as the pointer gate knows it: an achievement by number, any other by which one it is.
+  static hawx_toast::Identity ToastIdentity(const Toast& t) {
+    if (t.achievement_id) return {t.achievement_id, t.achievement_epoch};
+    return {0, std::uint64_t(reinterpret_cast<std::uintptr_t>(&t))};
+  }
   bool OpenMailToast(int user, int controller, float dt);
   void EditMotto();
   void ConfirmSignOut();
@@ -303,6 +315,7 @@ class GuideDialog final : public rex::ui::DialogBase, public rex::ui::IUIEventLi
   void DrawHeader(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float a);
   // Button hints under the blade. Keyboard and mouse users get key names.
   void DrawLegend(ImDrawList* dl, ImVec2 pos, float a);
+  ImVec4 back_hint_{};  // where the Back / Close hint was last drawn; a click there presses it
   // Hints in a line from pos; returns where the line ends.
   float DrawHints(ImDrawList* dl, ImVec2 pos, const std::vector<LegendHint>& hints, float a);
   void DrawDisclaimer(ImDrawList* dl, ImVec2 p0, ImVec2 p1, float a);
@@ -385,6 +398,7 @@ class GuideDialog final : public rex::ui::DialogBase, public rex::ui::IUIEventLi
   bool closing_ = false;
   bool drain_ = false;
   bool started_ = false;
+  bool cross_game_done_ = false;
   bool pad_ = false;
   PadStyle legend_pad_style_;
   bool sounds_ = true;
@@ -506,6 +520,7 @@ class GuideDialog final : public rex::ui::DialogBase, public rex::ui::IUIEventLi
   // The Guide is up for the title (a gamer card it asked for): XN_SYS_UI was
   // sent, and its end goes when the Guide closes.
   bool title_ui_ = false;
+  std::chrono::steady_clock::time_point focus_pause_end_{};  // when an Alt+Tab pause lets go of the system UI
 };
 
 }  // namespace rexglue_guide

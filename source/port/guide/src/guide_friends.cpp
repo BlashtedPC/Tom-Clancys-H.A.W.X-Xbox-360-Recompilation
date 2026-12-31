@@ -15,6 +15,7 @@
 
 #include "uno_sent_requests.h"
 #include "uno_name_filter.h"
+#include "uno_cross_game.h"
 #include "guide_dialog.h"
 #include "live_sessions.h"
 #include "live_stats.h"
@@ -113,6 +114,17 @@ void GuideDialog::GamercardRows(std::vector<Row>& rows, Page& page) {
   rows.push_back(NeedSignIn({.label = "Games", .glyph = Glyph::kTrophy, .activate = [this, gt = page.arg] {
                                Push({PageKind::kPlayerGames, "Games", gt});
                              }}));
+  if (!mine) {
+    const auto* who = FindFriend(page.arg);
+    uint64_t xuid = page.profile_xuid ? page.profile_xuid : who ? who->profile.xuid : 0;
+    for (const auto& card : net::OtherPlayerCards())  // someone in the match, by name
+      if (!xuid && card.gamertag == page.arg) xuid = card.xuid;
+    if (xuid) {
+      const bool muted = net::UnoVoiceMuted(xuid);
+      rows.push_back({.label = muted ? "Unmute Voice" : "Mute Voice",
+                      .activate = [xuid, muted] { net::SetUnoVoiceMuted(xuid, !muted); }});
+    }
+  }
   if (mine) {
     rows.push_back({.label = "Change Gamerpic", .activate = [this] { Push({PageKind::kChangeGamerpic, "Change Gamerpic"}); }});
     rows.push_back({.label = "Edit Motto", .activate = [this] { EditMotto(); }});
@@ -200,6 +212,7 @@ std::string GuideDialog::GamertagOf(uint64_t xuid) const {
     if (f.profile.xuid == xuid) return f.profile.gamertag;
   }
   if (const auto row = stats::CachedBoardPlayer(xuid)) return row->gamertag;
+  if (auto name = stats::KnownGamertag(xuid); !name.empty()) return name;
   // Someone else in the match: their player card says who they are (their picture then comes from their profile).
   for (const auto& card : net::OtherPlayerCards())
     if (card.xuid == xuid) return card.gamertag;
@@ -304,6 +317,28 @@ void GuideDialog::OpenNotification(const Notification& n) {
                    [this, n](int i) {
                      if (i == 1) backend_->Dismiss(n.id);
                      if (i != 0) return;
+                     std::string playing;
+                     for (const Friend& f : backend_->friends())
+                       if (f.profile.xuid == n.from_xuid) playing = f.title_id;
+                     if (const auto other = sessions::OtherGameOfInvite(n.session_id, playing); !other.empty()) {
+                       const auto game = cross_game::Find(other);
+                       if (!game || !config_.on_quit) {
+                         ShowMessage({"Game Invite", "The game for this invite isn't installed on this device, so you can't accept the invite.", {"OK"}});
+                         return;
+                       }
+                       ShowMessage({"Game Invite", "This game will close and the other one will start. Any progress since your last save will be lost.",
+                                    {"Join Game", "Cancel"}, 0, [this, n, account = backend_->me().xuid, other, game](int choice) {
+                                      if (choice != 0 || !backend_->signed_in() || backend_->me().xuid != account) return;
+                                      if (!cross_game::Leave(other, {n.session_id, n.from_xuid}, backend_->me().xuid) ||
+                                          !cross_game::Start(*game)) {
+                                        ShowMessage({"Game Invite", "The other game couldn't be started.", {"OK"}});
+                                        return;
+                                      }
+                                      backend_->Dismiss(n.id);
+                                      config_.on_quit();
+                                    }});
+                       return;
+                     }
                      std::string error;
                      if (n.session_id.empty() || !sessions::AcceptInvite(n.session_id, n.from_xuid, &error)) {
                        ShowMessage({"Game Invite", error.empty() ? "That game has ended." : error, {"OK"}});

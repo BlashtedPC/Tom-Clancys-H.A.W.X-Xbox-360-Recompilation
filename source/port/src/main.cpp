@@ -23,6 +23,7 @@
 #include "generated/default/hawx_init.h"
 #include "hawx_hud.h"
 #include "hawx_dlc.h"
+#include "hawx_skip_intro.h"
 #include "../guide/lang/guide_lang.h"
 
 namespace hawx::guide {
@@ -67,6 +68,7 @@ class DisplaySettings final : public rex::SettingOwner {
   REX_SETTING(std::string, frame_rate, "60", "Frame rate lock: 30 or 60 FPS");
   REX_SETTING(std::string, language, "system", "Language: system, or a code such as en, ja, de, zh or ar",
               rex::kRequiresRestart);
+  REX_SETTING(bool, skip_intro, false, "Skip Intro Videos", rex::kRequiresRestart);
 };
 DisplaySettings display_settings;
 
@@ -164,6 +166,8 @@ class HawxApp : public rex::app::TitleApp {
     if (!result) return result;
     if (!title.IsLoaded() || title.GetTitleID() != 0x55530816)
       return rex::Err(rex::ErrorCategory::kValidation, "This build needs the verified H.A.W.X title");
+    if (display_settings.skip_intro.Get())
+      hawx::skip_intro::Install(title.GetFileSystem(), REX_PATHS().user_root.Get().parent_path());
     // The player's own add-on packages, before the game looks for them.
     hawx::dlc::Install(title.GetContentManager(), REX_PATHS().user_root.Get().parent_path() / "DLC");
     result = hawx::guide::Attach(*this, REX_PATHS().user_root.Get().parent_path(),

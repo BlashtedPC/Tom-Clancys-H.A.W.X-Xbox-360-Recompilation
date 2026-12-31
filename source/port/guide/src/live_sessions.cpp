@@ -22,6 +22,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <map>
 #include <mutex>
 #include <random>
@@ -31,6 +33,7 @@
 #include <vector>
 
 #include <nlohmann/json.hpp>
+#include "uno_cross_game.h"
 #include <rex/kernel/title_runtime.h>
 #include <rex/kernel/thread_registry.h>
 #include <rex/kernel/object/notification_broadcaster.h>
@@ -248,6 +251,48 @@ json AttrsJson(bool contexts) {
 
 // Registers (or refreshes) the hosted session with the server. Call with
 // g_mutex held.
+// Lobbies this device published and has not deleted yet, one "xuid id" per line. The server never expires a lobby and
+// does not show an account its own, so one left behind by a crash can only be found again here.
+std::mutex g_lobby_file_mutex;
+std::filesystem::path g_lobby_file;
+
+std::set<std::pair<std::string, std::string>> ReadLobbyFile() {
+  std::set<std::pair<std::string, std::string>> lobbies;
+  std::ifstream in(g_lobby_file);
+  for (std::string xuid, id; in >> xuid >> id;)
+    if (id.size() == 16 && id.find_first_not_of("0123456789ABCDEFabcdef") == std::string::npos) lobbies.emplace(xuid, id);
+  return lobbies;
+}
+
+void NoteLobby(uint64_t xuid, const std::string& id, bool listed) {
+  std::lock_guard lock(g_lobby_file_mutex);
+  if (g_lobby_file.empty()) return;
+  auto lobbies = ReadLobbyFile();
+  const std::pair entry{std::to_string(xuid), id};
+  if (listed ? !lobbies.insert(entry).second : !lobbies.erase(entry)) return;
+  std::ofstream out(g_lobby_file, std::ios::trunc);
+  for (const auto& [owner, lobby] : lobbies) out << owner << ' ' << lobby << '\n';
+}
+
+void DeleteLobby(const LiveSnapshot& account, const std::string& id) {
+  const auto gone = Api(account, "DELETE", "/api/sessions/" + id);
+  if (gone.status == 200 || gone.status == 204 || gone.status == 404) NoteLobby(account.me.xuid, id, false);
+  REXSYS_INFO("RexLiveless: removed lobby {} ({})", id, gone.status);
+}
+
+// Deletes this account's remembered lobbies other than the one it hosts now.
+void DeleteOldLobbies(const std::string& hosting) {
+  const auto account = live::Snapshot();
+  if (!account.signed_in || account.token.empty()) return;
+  std::set<std::pair<std::string, std::string>> lobbies;
+  {
+    std::lock_guard lock(g_lobby_file_mutex);
+    lobbies = ReadLobbyFile();
+  }
+  for (const auto& [owner, id] : lobbies)
+    if (id != hosting && owner == std::to_string(account.me.xuid)) DeleteLobby(account, id);
+}
+
 void PublishLocked(const Session& s) {
   // UNO has a single advertised lobby per host. Do not revive a superseded
   // local lobby when the guest later modifies or leaves its old handle.
@@ -281,6 +326,7 @@ void PublishLocked(const Session& s) {
   }
   const auto r = Api("POST", "/api/sessions", body);
   if (r.status != 200) REXSYS_WARN("RexLiveless: couldn't publish session ({} {})", r.status, r.error);
+  else if (s.host) NoteLobby(live::Snapshot().me.xuid, Hex(s.info, 8), true);
 }
 
 void Complete(PPCContext& ctx, uint32_t overlapped, uint32_t result) {
@@ -300,15 +346,15 @@ void Complete(PPCContext& ctx, uint32_t overlapped, uint32_t result) {
 
 // ----------------------------------------------------------- XGI handlers --
 
-// The game advertises one lobby per host. A lobby left behind (the app closed or
-// killed while hosting) stays listed on the server, so keep only the last one
-// listed for each host, and delete this account's own leftovers. `hosting` is
-// the lobby this device hosts now, if any.
-json OneLobbyPerHost(const json& sessions, const std::string& hosting) {
+// One lobby per host. A lobby left behind (the game closed or killed while
+// hosting) stays listed on the server, so keep only the first one listed (the newest) for each
+// host. `hosting` is the lobby this device hosts now, if any; this account's
+// other listed lobbies are leftovers, deleted when `remove_leftovers` is set.
+json OneLobbyPerHost(const json& sessions, const std::string& hosting, bool remove_leftovers) {
   json kept = json::array();
   if (!sessions.is_array()) return kept;
   const auto account = live::Snapshot();
-  std::map<uint64_t, size_t> hosts;
+  std::set<uint64_t> hosts;
   for (const json& entry : sessions) {
     if (!entry.is_object()) continue;
     const auto host = entry.find("host");
@@ -330,11 +376,7 @@ json OneLobbyPerHost(const json& sessions, const std::string& hosting) {
       continue;  // never offer this account its own lobby
     }
     if (xuid) {
-      if (const auto it = hosts.find(xuid); it != hosts.end()) {
-        kept[it->second] = entry;
-        continue;
-      }
-      hosts.emplace(xuid, kept.size());
+      if (!hosts.insert(xuid).second) continue;
     }
     kept.push_back(entry);
   }
@@ -376,17 +418,13 @@ uint32_t SessionCreate(const uint8_t* buf) {
     const auto previous_id = g_hosted_id;
     g_hosted_id = next_id;
     PublishLocked(s);
-    if (REX_RUNTIME()->GetTitleID() == kUnoTitleId &&
-        !previous_id.empty() && previous_id != next_id) {
+    DeleteOldLobbies(next_id);
+    if (!previous_id.empty() && previous_id != next_id) {
       const auto retired = Api("DELETE", "/api/sessions/" + previous_id);
       if (retired.status != 200 && retired.status != 204 && retired.status != 404) {
         REXSYS_WARN("UNO could not retire a superseded lobby ({})", retired.status);
       }
     }
-    // Lobbies this account left behind (a closed or crashed game) stop being listed.
-    const auto listed = Api("GET", "/api/sessions?title_id=" + TitleId());
-    const json body = json::parse(listed.body, nullptr, false);
-    if (listed.status == 200 && body.is_object()) OneLobbyPerHost(body.value("sessions", json::array()), next_id);
   }
   g_sessions[handle] = s;
   REXSYS_INFO("RexLiveless: XSessionCreate {} flags {:08X} session {}", s.host ? "host" : "join", flags, Hex(s.info, 8));
@@ -461,9 +499,14 @@ uint32_t RequireLatestVersion(std::string* error = nullptr) {
   const char* text = decision == Decision::kUpdate
       ? "Update H.A.W.X to the latest version to play online: Guide > Settings > Preferences > Update and Restart, "
         "RecompLauncher or GitHub Releases. Offline play is still available."
-      : "Couldn't check for H.A.W.X updates. Try online again shortly. Offline play is still available.";
-  if (error) *error = text;
-  else REXSYS_WARN("{}", text);
+      : "Couldn't check for Tom Clancy's H.A.W.X updates. Try online again shortly. Offline play is still available.";
+  if (error) {
+    *error = text;
+  } else {
+    REXSYS_WARN("{}", text);
+    if (decision == Decision::kUpdate) Notify("A newer version of Tom Clancy's H.A.W.X is available", "Update and Restart");
+    else Notify("Couldn't Check for Updates", "");
+  }
   return decision == Decision::kUpdate ? 1150 : 1231;
 }
 
@@ -545,12 +588,43 @@ uint32_t WriteSessionStats(const uint8_t* buf) {
   return stats::WriteStats(buf);
 }
 
+// XSessionMigrateHost: {session, XSESSION_INFO*, user index}. The host left and
+// another player takes over. The new host passes its own user index, gets the
+// session info to hand to the others and lists the lobby; the others pass no
+// user and the info they were given. The session ID and key stay the same.
+uint32_t SessionMigrate(const uint8_t* buf) {
+  std::lock_guard lock(g_mutex);
+  const auto it = g_sessions.find(Load32(buf));
+  uint8_t* info = At(Load32(buf + 4));
+  if (it == g_sessions.end() || !info) return kSuccess;
+  auto& session = it->second;
+  const bool online = (session.info[0] & 0xF0) == 0x80;
+  if (Load32(buf + 8) < rexglue_guide::live::kMaxUsers) {
+    session.host = true;
+    net::LocalXnAddr().Write(session.info + 8);
+    std::memcpy(info, session.info, 60);
+    if (online) {
+      g_hosted_id = Hex(session.info, 8);
+      PublishLocked(session);
+    }
+    REXSYS_INFO("RexLiveless: this device now hosts session {}", Hex(session.info, 8));
+  } else {
+    if (session.host && g_hosted_id == Hex(session.info, 8)) {
+      g_hosted_id.clear();
+    }
+    session.host = false;
+    std::memcpy(session.info, info, 60);
+    REXSYS_INFO("RexLiveless: session {} has a new host", Hex(session.info, 8));
+  }
+  return kSuccess;
+}
+
 uint32_t SessionDelete(const uint8_t* buf) {
   std::lock_guard lock(g_mutex);
   auto it = g_sessions.find(Load32(buf));
   if (it == g_sessions.end()) return kSuccess;
   if (it->second.host) {
-    Api("DELETE", "/api/sessions/" + Hex(it->second.info, 8));
+    DeleteLobby(live::Snapshot(), Hex(it->second.info, 8));
     if (g_hosted_id == Hex(it->second.info, 8)) g_hosted_id.clear();
   }
   if (REX_RUNTIME()->GetTitleID() == 0x584107F3) {
@@ -650,7 +724,8 @@ uint32_t SessionSearch(const uint8_t* buf) {
       std::lock_guard lock(g_mutex);
       hosting = g_hosted_id;
     }
-    sessions = OneLobbyPerHost(sessions, hosting);
+    DeleteOldLobbies(hosting);
+    sessions = OneLobbyPerHost(sessions, hosting, true);
   }
   const auto capacity = (out_size - kSearchHeaderSize) / kSearchResultSize;
   const auto inspected = std::min({sessions.size(), size_t(max_results), size_t(capacity)});
@@ -660,7 +735,10 @@ uint32_t SessionSearch(const uint8_t* buf) {
   if (sessions.is_array()) {
     for (size_t i = 0; i < sessions.size() && count < inspected; ++i) {
       try {
-        if (!CompatibleUnoDeck(sessions[i], REX_RUNTIME()->GetTitleID() == kUnoTitleId)) continue;
+        if (!CompatibleUnoDeck(sessions[i], REX_RUNTIME()->GetTitleID() == kUnoTitleId)) {
+          REXSYS_INFO("RexLiveless: search skipped a lobby with other rules or deck");
+          continue;
+        }
         if (WriteSearchResult(sessions[i], results_ptr + count * kSearchResultSize, space,
                               filter_props, num_props, filter_ctx, num_ctx)) ++count;
       } catch (const std::exception& error) {
@@ -670,7 +748,8 @@ uint32_t SessionSearch(const uint8_t* buf) {
   }
   Store32(out, count);
   Store32(out + 4, count ? results_ptr : 0);
-  REXSYS_INFO("RexLiveless: XSessionSearchEx -> {} session(s)", count);
+  REXSYS_INFO("RexLiveless: XSessionSearchEx -> {} session(s) of {} listed (HTTP {})", count,
+               sessions.is_array() ? sessions.size() : size_t{0}, r.status);
   return kSuccess;
 }
 
@@ -845,10 +924,49 @@ void NotifyUnoGameSummary() {
   TryRecordUnoSeason(session);
 }
 
+void SetLobbyFolder(const std::filesystem::path& folder) {
+  std::lock_guard lock(g_lobby_file_mutex);
+  g_lobby_file = folder / "hosted_lobbies.txt";
+}
+
+void RemoveHostedLobby() { DeleteOldLobbies({}); }
+
 std::string HostedSessionId() {
   std::lock_guard lock(g_mutex);
   return g_hosted_id;
 }
+
+std::string OtherGameOfInvite(const std::string& session_id, const std::string& inviter_playing) {
+  const auto upper = [](std::string text) {
+    for (char& c : text) c = char(std::toupper(static_cast<unsigned char>(c)));
+    return text;
+  };
+  const auto account = live::Snapshot();
+  if (session_id.empty() || !account.signed_in || !account.connected) return {};
+  const auto r = Api(account, "GET", "/api/sessions/" + session_id);
+  if (r.status != 200) return {};
+  std::string title;
+  try {
+    title = json::parse(r.body).at("session").value("title_id", "");
+  } catch (...) {
+    return {};
+  }
+  // A server that doesn't say: the friend list says what the inviter plays.
+  if (title.empty()) title = inviter_playing;
+  return title.empty() || upper(title) == upper(TitleId()) ? std::string() : upper(title);
+}
+
+void ResumeCrossGameInvite() {
+  const auto account = live::Snapshot();
+  if (!account.signed_in || !account.connected) return;
+  const auto invite = cross_game::Take(TitleId(), account.me.xuid);
+  if (!invite) return;
+  std::string error;
+  if (!AcceptInvite(invite->session, invite->inviter, &error))
+    REXSYS_WARN("RexLiveless: couldn't join the invite from another game ({})", error);
+}
+
+std::string OwnTitleId() { return TitleId(); }
 
 bool AcceptInvite(const std::string& session_id, uint64_t inviter, std::string* error) {
   if (RequireLatestVersion(error)) return false;
@@ -1154,8 +1272,10 @@ bool FriendJoinableSession(uint64_t xuid, uint8_t kid[8]) {
 
 OnlineActivity GetOnlineActivity() {
   const auto account = live::Snapshot();
-  OnlineActivity result{.signed_in = account.signed_in};
-  if (!account.signed_in || !REX_RUNTIME()) return result;
+  // A saved profile with no server connection is not signed in as far as matches go.
+  const bool online = account.signed_in && account.connected;
+  OnlineActivity result{.signed_in = online};
+  if (!online || !REX_RUNTIME()) return result;
 
   const auto title = sessions::TitleId();
   std::lock_guard lock(sessions::g_joinable_mutex);
@@ -1214,7 +1334,7 @@ extern "C" REX_FUNC(__imp__XMsgStartIORequest) {
         }
         break;
       case 0x000B001E:  // migrate host
-        if (signed_in) return Complete(ctx, overlapped, 0);
+        if (signed_in) return Complete(ctx, overlapped, SessionMigrate(buf));
         break;
       case 0x000B001C:
         if (signed_in) {

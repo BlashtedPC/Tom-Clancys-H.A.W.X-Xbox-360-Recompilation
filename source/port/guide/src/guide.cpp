@@ -1,5 +1,7 @@
 // The Guide: install, the dialog's frame, opening and closing, page stacks.
 
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_keyboard.h>
 #include <cctype>
 #include <rexglue_guide/guide.h>
 
@@ -17,8 +19,11 @@
 #include <vector>
 
 #include <rex/settings_registry.h>
+#include <rex/logging/log_category.h>
 
 #include "voice_settings.h"
+#include "uno_cross_game.h"
+#include "live_sessions.h"
 #include "audio.h"
 #include "guide_dialog.h"
 #include "HawxToastGate.h"
@@ -40,6 +45,7 @@ namespace {
 // The XUID of the gamer card a title asked for (XShowGamerCardUI), until the
 // Guide opens on it; 0 for none.
 std::atomic<uint64_t> g_gamercard_request{0};
+std::atomic<bool> g_review_request{false};
 std::atomic<bool> g_signin_request{false};
 std::atomic<int> g_achievements_request{-1};
 std::atomic<int> g_friends_request{-1};
@@ -81,9 +87,15 @@ class GuideSettings final : public rex::SettingOwner {
  public:
   GuideSettings() : SettingOwner("rexliveless") {}
   REX_SETTING(std::string, guide_key, "Backtick", "Open or close the RexLiveless Guide");
-  REX_SETTING(bool, streamer_mode, false, "Hide private RexLiveless screens and notifications while streaming");
+  REX_SETTING(bool, streamer_mode, false, "Hide message, invite and friend pop-ups");
 };
 GuideSettings g_settings;
+}  // namespace
+
+// "Hide Notifications": no message, invite or friend pop-ups. The setting keeps its old name so a saved choice stays.
+bool HideNotifications() { return g_settings.streamer_mode.Get(); }
+
+namespace {
 
 // Config::leaderboard_block, for the game's threads (set once, at Install), and
 // when the player was last told a score wasn't posted (steady-clock seconds).
@@ -104,6 +116,7 @@ std::vector<Credit>& AppCredits() {
 
 GuideDialog::GuideDialog(Config config) : config_(std::move(config)) {
   hawx_toast::Pointer().Reset();
+  sessions::SetLobbyFolder(config_.data_dir);
   if (config_.title_name.empty()) config_.title_name = "This Game";
   LoadPreferences();
   LayoutBlades();
@@ -128,6 +141,13 @@ GuideDialog::~GuideDialog() {
     if (r.done) r.done(std::nullopt);
   }
   for (int user = 0; user < live::kMaxUsers; ++user) live::Attach(user, nullptr);
+}
+
+// The runtime tells only its input system about focus, so the window's own event is watched.
+std::atomic<bool> g_focus_lost{false};
+bool SDLCALL WatchFocus(void*, SDL_Event* event) {
+  if (event->type == SDL_EVENT_WINDOW_FOCUS_LOST) g_focus_lost = true;
+  return true;
 }
 
 void GuideDialog::OnInputEvent(rex::InputEvent& event) {
@@ -158,8 +178,7 @@ void GuideDialog::OnInputEvent(rex::InputEvent& event) {
     }
     if (event.type==Type::kButtonDown && !event.handled && !toasts_.empty()) {
       const auto& t=toasts_.front();
-      const bool privacy=g_settings.streamer_mode.Get() ||
-          (config_.streamer_privacy_active && config_.streamer_privacy_active());
+      const bool privacy=config_.streamer_privacy_active && config_.streamer_privacy_active();
       const bool allowed=!privacy && popups_ && !busy_ && !keyboard_.active() &&
           !external_keyboard_open_ && screen_!=Screen::kSignIn &&
           achievement_toast_bounds_valid_ && t.achievement_epoch==achievement_epoch_.load(std::memory_order_acquire) &&
@@ -233,6 +252,7 @@ void GuideDialog::OnDraw(ImGuiIO& io) {
     const GuideDialog& dialog;
     ~InputCaptureScope() { g_input_held = dialog.input_held(); }
   } input_capture{*this};
+  NoteWindowFocus(SDL_GetKeyboardFocus() != nullptr);
 
   // Use the ImGui context supplied by the SDK's UI thread.
   struct ContextScope {
@@ -266,8 +286,7 @@ void GuideDialog::OnDraw(ImGuiIO& io) {
   FollowSelectedTheme();
   // Privacy must gate queued app-menu opens before they can play menu sounds
   // or publish a now-hidden menu as shown. Preserve the normal order otherwise.
-  const bool privacy = g_settings.streamer_mode.Get() ||
-      (config_.streamer_privacy_active && config_.streamer_privacy_active());
+  const bool privacy = config_.streamer_privacy_active && config_.streamer_privacy_active();
   if (!privacy) PumpMenus();
   // A designer left some other way than Back (a page stack reset) has nothing
   // to show for.
@@ -277,6 +296,12 @@ void GuideDialog::OnDraw(ImGuiIO& io) {
 
   NavInput in = input_.Poll(dt, keyboard_.active(), screen_ == Screen::kClosed ? -1 : controller_);
   pad_ = in.pad_used;
+  if (screen_ != Screen::kClosed && !keyboard_.active() && back_hint_.z > back_hint_.x &&
+      ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
+      ImGui::IsMouseHoveringRect({back_hint_.x, back_hint_.y}, {back_hint_.z, back_hint_.w}, false)) {
+    in.back = true;
+  }
+  back_hint_ = {};  // set again when it is drawn
   legend_pad_style_ = in.pad_style;
   Startup();
 
@@ -379,19 +404,24 @@ void GuideDialog::OnDraw(ImGuiIO& io) {
   auto& pointer=hawx_toast::Pointer();
   if (!toasts_.empty()) {
     const auto& t=toasts_.front();
-    if (pointer.Take({t.achievement_id,t.achievement_epoch},
-        t.achievement_epoch==achievement_epoch_.load(std::memory_order_acquire),
-        hawx_toast::Clock::now())) {
-      opened_mail=OpenAchievementToast(0,-1);
-    }
+    const auto identity=ToastIdentity(t);
+    bool pressed=pointer.Take(identity,
+        !t.achievement_id || t.achievement_epoch==achievement_epoch_.load(std::memory_order_acquire),
+        hawx_toast::Clock::now());
     // When an overlay already owns the pointer, the SDK may not dispatch the
     // physical button event to this listener. Route that ImGui click against
     // the same previous rendered snapshot before the underlying Guide row.
-    if (!opened_mail && !pointer.SawRawTouch() &&
+    pressed = pressed || (!pointer.SawRawTouch() &&
         ImGui::IsMouseClicked(ImGuiMouseButton_Left,false) &&
-        pointer.Hit({t.achievement_id,t.achievement_epoch},io.MousePos.x,io.MousePos.y,
-                    hawx_toast::Clock::now())) {
-      opened_mail=OpenAchievementToast(0,-1);
+        pointer.Hit(identity,io.MousePos.x,io.MousePos.y,hawx_toast::Clock::now()));
+    if (pressed) {
+      const bool achievement = t.achievement_id != 0;
+      opened_mail=OpenToast(0,-1,0.0f);
+      if (!opened_mail && !achievement && screen_==Screen::kClosed) {  // nothing of its own: the Guide
+        sign_in_friends::Shared().Unqueue(&toasts_.front());toasts_.pop_front();
+        achievement_toast_hover_=false;achievement_toast_bounds_valid_=false;
+        OpenFor(0,-1);opened_mail=true;
+      }
     }
   } else pointer.CancelPending();
   if (opened_mail) {
@@ -400,7 +430,7 @@ void GuideDialog::OnDraw(ImGuiIO& io) {
     drain_=true;
   } else if (toggle_requested_.exchange(false)) {
     // The keyboard's Guide key belongs to player 1.
-    if ((opened_mail = OpenAchievementToast(0, -1) || OpenMailToast(0, -1, dt))) {
+    if ((opened_mail = OpenToast(0, -1, dt))) {
       drain_ = true;
     } else if (screen_ != Screen::kClosed && !closing_) Close();
     else if (screen_ == Screen::kClosed) OpenFor(0, -1);
@@ -408,7 +438,7 @@ void GuideDialog::OnDraw(ImGuiIO& io) {
     const int player = PlayerFor(in.guide_from);
     if (player < 0) {
       // A controller that's no player: nothing to open.
-    } else if ((opened_mail = OpenAchievementToast(player, in.guide_from) || OpenMailToast(player, in.guide_from, dt))) {
+    } else if ((opened_mail = OpenToast(player, in.guide_from, dt))) {
       drain_ = true;
     } else if (screen_ == Screen::kClosed) {
       OpenFor(player, in.guide_from);
@@ -420,6 +450,10 @@ void GuideDialog::OnDraw(ImGuiIO& io) {
   }
   const uint64_t requested_gamercard = g_gamercard_request.exchange(0);
   if (requested_gamercard) ShowTitleGamercard(requested_gamercard);
+  if (g_review_request.exchange(false)) {
+    if (screen_ == Screen::kClosed) OpenFor(0, -1);
+    NotSupported("Send Feedback", "RexLiveless does not currently support sending player feedback.");
+  }
   const bool opened_gamercard = requested_gamercard && screen_ == Screen::kGuide;
   if (g_signin_request.exchange(false)) ShowTitleSignIn();
   if (screen_ != Screen::kSignIn) {
@@ -439,6 +473,18 @@ void GuideDialog::OnDraw(ImGuiIO& io) {
     } else if (const int user = g_friends_request.exchange(-1); user >= 0) {
       open_title_page(user, kSocialBlade, PageKind::kFriends, "Friends");
     }
+  }
+
+  // Alt+Tab or the Windows key: the game pauses as it does for system UI, and its pause menu stays up (an online
+  // match carries on behind it). "Closed" follows half a second later: sent together, the game never sees it open.
+  if (g_focus_lost.exchange(false) && screen_ == Screen::kClosed && !title_ui_) {
+    SetTitleUi(true);
+    focus_pause_end_ = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
+    REXSYS_INFO("RexLiveless: the window lost focus, pausing the game");
+  }
+  if (focus_pause_end_ != std::chrono::steady_clock::time_point{} && std::chrono::steady_clock::now() >= focus_pause_end_) {
+    focus_pause_end_ = {};
+    if (screen_ == Screen::kClosed) SetTitleUi(false);
   }
 
   if (screen_ != Screen::kClosed) {
@@ -466,6 +512,16 @@ void GuideDialog::OnDraw(ImGuiIO& io) {
   DrawServerWarning(ImGui::GetForegroundDrawList());
   DrawToasts(ImGui::GetForegroundDrawList(), dt);
   textures_.EndFrame();
+  CrossGameInvite();
+}
+
+void GuideDialog::CrossGameInvite() {
+  if (cross_game_done_ || !backend_ || !backend_->signed_in() || !config_.ready_for_sign_in || !config_.ready_for_sign_in()) return;
+  const auto account = live::Snapshot();
+  if (!account.signed_in || !account.connected) return;
+  cross_game_done_ = true;
+  cross_game::RecordThisGame(sessions::OwnTitleId(), "Tom Clancy's H.A.W.X");
+  sessions::ResumeCrossGameInvite();
 }
 
 void GuideDialog::Startup() {
@@ -648,6 +704,7 @@ rex::Result<void> Install(rex::ui::IUISystem& ui, Config config) {
   g_dialog = std::make_unique<GuideDialog>(std::move(config));
   g_dialog_guard = ui.AddDialog(*g_dialog);
   g_input_guard = ui.AddEventListener(*g_dialog);
+  SDL_AddEventWatch(WatchFocus, nullptr);
   g_toast_window_guard = ui.AddEventListener(g_toast_window_listener);
   {
     std::lock_guard lock(g_title_keyboard_mutex);
@@ -661,6 +718,7 @@ void Shutdown() {
     std::lock_guard lock(g_title_keyboard_mutex);
     g_accept_title_keyboards = false;
   }
+  sessions::RemoveHostedLobby();
   g_toast_window_guard.Reset();
   g_input_guard.Reset();
   g_dialog_guard.Reset();
@@ -687,6 +745,10 @@ bool IsOpen() {
 
 bool SignedIn(int user) {
   return live::Snapshot(user).signed_in;
+}
+
+void live::RequestPlayerReview() {
+  g_review_request = true;
 }
 
 void live::RequestGamercard(uint64_t xuid) {

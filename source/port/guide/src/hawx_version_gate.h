@@ -6,6 +6,8 @@
 
 namespace hawx::version_gate {
 using Decision = rexglue_guide::sessions::uno_online_version::Decision;
+// This release. The update check compares it with the newest published one, so a
+// stale value locks every player out of online play. release/make_package.py checks it.
 inline constexpr std::string_view kBuild = "0.1.0";
 
 inline Decision Evaluate(int status, std::string_view body, std::string_view build = kBuild) {

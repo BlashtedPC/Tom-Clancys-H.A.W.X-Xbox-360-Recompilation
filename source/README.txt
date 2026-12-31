@@ -5,9 +5,11 @@ You need your own copy of H.A.W.X for Xbox 360 and Title Update #1 (Media ID 417
 
 You need
  - Windows 64-bit
- - Visual Studio Build Tools with "Desktop development with C++", CMake and Clang (or LLVM)
  - Your disc as an .iso, or as SVOD (the header file beside its .data folder)
  - About 15 GB free disk space
+
+Setup finds the Microsoft build tools it needs and offers to install any that are missing, after you
+accept Microsoft's license terms. You do not need to add them by hand.
 
 Set up
  1. Run "Start HAWX.cmd", choose your disc and your title update. The ReXGlue 0.16.0 SDK is downloaded once

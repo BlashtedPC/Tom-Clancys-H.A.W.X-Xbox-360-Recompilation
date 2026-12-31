@@ -10,6 +10,8 @@
 #include <utility>
 #include <vector>
 
+#include <SDL3/SDL_video.h>
+
 #include <rex/settings_registry.h>
 #include <rexglue_guide/guide.h>
 
@@ -30,7 +32,9 @@ class GameSettings {
   };
   static constexpr Row kRows[]{
       {"Display", "Language", "hawx.language"},
-      {"Display", "Fullscreen", "ui.fullscreen"},
+      {"Display", "Window Mode", "ui.fullscreen"},
+      {"Display", "Monitor", "ui.monitor"},
+      {"Display", "Skip Intro Videos", "hawx.skip_intro"},
       {"Display", "Render Resolution", "hawx.render_resolution"},
       {"Display", "Graphics API", "gpu.driver"},
       {"Display", "VSync", "gpu.vsync"},
@@ -75,7 +79,7 @@ class GameSettings {
       {"Keyboard & Mouse", "D-pad Right", "hid.keybind_dpad_right"},
       {"Keyboard & Mouse", "Start", "hid.keybind_start"},
       {"Keyboard & Mouse", "Back", "hid.keybind_back"},
-      {"Privacy", "Streamer Mode", "rexliveless.streamer_mode"},
+      {"Privacy", "Hide Notifications", "rexliveless.streamer_mode"},
   };
 
  public:
@@ -108,6 +112,8 @@ class GameSettings {
       for (const Row& row : kRows)
         if (const auto found = REX_SETTINGS().Find(row.key); found && Editable(*found.value()))
           draft_[row.key] = found.value()->GetDefaultText();
+      if (const auto found = REX_SETTINGS().Find("ui.fullscreen_exclusive"); found && Editable(*found.value()))
+        draft_["ui.fullscreen_exclusive"] = found.value()->GetDefaultText();
       status_ = "Defaults selected. Save Settings to keep them.";
       failed_ = false;
     }
@@ -158,6 +164,33 @@ class GameSettings {
         if (value == guide_lang::kCodes[n]) index = int(n) + 1;
       if (menu.Choice(name, &index, labels) && index >= 0 && index <= int(guide_lang::kCodes.size()))
         set(index ? std::string(guide_lang::kCodes[size_t(index - 1)]) : std::string("system"));
+      return;
+    }
+    if (std::string_view(row.key) == "ui.fullscreen") {
+      // Borderless covers the screen without changing its video mode.
+      const auto exclusive = REX_SETTINGS().Find("ui.fullscreen_exclusive");
+      if (!exclusive) return;
+      std::string owns = exclusive.value()->GetText();
+      if (const auto it = draft_.find("ui.fullscreen_exclusive"); it != draft_.end()) owns = it->second;
+      static const std::vector<std::string> modes{"Borderless", "Exclusive", "Windowed"};
+      int index = value != "true" ? 2 : owns == "true" ? 1 : 0;
+      if (menu.Choice(name, &index, modes) && index >= 0 && index < 3) {
+        set(index == 2 ? "false" : "true");
+        const std::string wanted = index == 1 ? "true" : "false";
+        if (wanted == exclusive.value()->GetText()) draft_.erase("ui.fullscreen_exclusive");
+        else draft_["ui.fullscreen_exclusive"] = wanted;
+      }
+      return;
+    }
+    if (std::string_view(row.key) == "ui.monitor") {
+      int count = 0;
+      SDL_free(SDL_GetDisplays(&count));
+      std::vector<std::string> labels{"Default"};
+      for (int n = 1; n <= count; ++n) labels.push_back(std::to_string(n));
+      int index = int(std::strtol(value.c_str(), nullptr, 10));
+      if (index < 0 || index >= int(labels.size())) index = 0;
+      if (menu.Choice(name, &index, labels) && index >= 0 && size_t(index) < labels.size())
+        set(std::to_string(index));
       return;
     }
     const Named* named = NamesFor(row.key);

@@ -2,6 +2,7 @@
 // Xbox LIVE sessions and invites (live_sessions.cpp).
 
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <optional>
 #include <string>
@@ -20,12 +21,23 @@ std::string_view OfficialUnoDeckName(uint64_t id, std::string_view fingerprint);
 std::optional<unsigned> UnoProgressionDeck(uint64_t native_id);
 bool UnoLocalDeckConflictsWithHost(uint64_t id);
 
+// Where this device remembers the lobbies it hosted, and their removal as the game closes.
+void SetLobbyFolder(const std::filesystem::path& folder);
+void RemoveHostedLobby();
+
 // Hex session id of the LIVE session this title hosts, or empty.
 std::string HostedSessionId();
 
 // Fetches the invited session and tells the title an invite was accepted
 // (XN_LIVE_INVITE_ACCEPTED); it then reads it with XInviteGetAcceptedInfo.
 bool AcceptInvite(const std::string& session_id, uint64_t inviter, std::string* error);
+
+// The title id of the game an invite is for when it is not this one, else empty.
+std::string OtherGameOfInvite(const std::string& session_id, const std::string& inviter_playing);
+// Joins the invite another game left for this one. Call while at the main menu.
+void ResumeCrossGameInvite();
+// This game's title id, as the server writes it.
+std::string OwnTitleId();
 
 // XInviteGetAcceptedInfo (XLiveBase 0x58023) with its marshaled arguments.
 bool FillAcceptedInvite(uint32_t args_ptr);

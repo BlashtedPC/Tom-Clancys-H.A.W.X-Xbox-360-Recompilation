@@ -52,6 +52,24 @@
       "--out={data}/hawx"
     ],
     "label": "Verifying your game and building H.A.W.X (may take a couple minutes)",
+    "options": [
+      {
+        "id": "vs_build_tools",
+        "required": true,
+        "label": "Install missing Microsoft Visual Studio Build Tools",
+        "note": "Uses existing compatible tools when available. A first-time install may take a couple minutes and ask for administrator approval. If it fails, setup lists the tools to install manually.",
+        "os": [
+          "windows"
+        ],
+        "args": [
+          "--accept-vs-license"
+        ],
+        "license": {
+          "name": "Microsoft Visual Studio Build Tools license terms",
+          "url": "https://visualstudio.microsoft.com/license-terms/"
+        }
+      }
+    ],
     "done": [
       "{data}/hawx/install-ready.txt",
       "{data}/hawx/app/hawx.exe",
@@ -120,25 +138,496 @@
   ],
   "settings": [
     {
+      "id": "language",
+      "label": "Language",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "System language",
+          "set": {
+            "hawx/language": "\"system\""
+          }
+        },
+        {
+          "label": "English",
+          "set": {
+            "hawx/language": "\"en\""
+          }
+        },
+        {
+          "label": "Japanese",
+          "set": {
+            "hawx/language": "\"ja\""
+          }
+        },
+        {
+          "label": "Deutsch",
+          "set": {
+            "hawx/language": "\"de\""
+          }
+        },
+        {
+          "label": "Français",
+          "set": {
+            "hawx/language": "\"fr\""
+          }
+        },
+        {
+          "label": "Español",
+          "set": {
+            "hawx/language": "\"es\""
+          }
+        },
+        {
+          "label": "Italiano",
+          "set": {
+            "hawx/language": "\"it\""
+          }
+        },
+        {
+          "label": "Korean",
+          "set": {
+            "hawx/language": "\"ko\""
+          }
+        },
+        {
+          "label": "Português",
+          "set": {
+            "hawx/language": "\"pt\""
+          }
+        },
+        {
+          "label": "Chinese",
+          "set": {
+            "hawx/language": "\"zh\""
+          }
+        },
+        {
+          "label": "Turkish",
+          "set": {
+            "hawx/language": "\"tr\""
+          }
+        },
+        {
+          "label": "Vietnamese",
+          "set": {
+            "hawx/language": "\"vi\""
+          }
+        },
+        {
+          "label": "Russian",
+          "set": {
+            "hawx/language": "\"ru\""
+          }
+        },
+        {
+          "label": "Arabic",
+          "set": {
+            "hawx/language": "\"ar\""
+          }
+        },
+        {
+          "label": "Thai",
+          "set": {
+            "hawx/language": "\"th\""
+          }
+        },
+        {
+          "label": "Polish",
+          "set": {
+            "hawx/language": "\"pl\""
+          }
+        },
+        {
+          "label": "Traditional Chinese",
+          "set": {
+            "hawx/language": "\"zht\""
+          }
+        },
+        {
+          "label": "Indonesian",
+          "set": {
+            "hawx/language": "\"id\""
+          }
+        },
+        {
+          "label": "Dutch",
+          "set": {
+            "hawx/language": "\"nl\""
+          }
+        },
+        {
+          "label": "Hindi",
+          "set": {
+            "hawx/language": "\"hi\""
+          }
+        },
+        {
+          "label": "Swedish",
+          "set": {
+            "hawx/language": "\"sv\""
+          }
+        },
+        {
+          "label": "Czech",
+          "set": {
+            "hawx/language": "\"cs\""
+          }
+        },
+        {
+          "label": "Ukrainian",
+          "set": {
+            "hawx/language": "\"uk\""
+          }
+        },
+        {
+          "label": "Danish",
+          "set": {
+            "hawx/language": "\"da\""
+          }
+        },
+        {
+          "label": "Norwegian",
+          "set": {
+            "hawx/language": "\"nb\""
+          }
+        },
+        {
+          "label": "Finnish",
+          "set": {
+            "hawx/language": "\"fi\""
+          }
+        },
+        {
+          "label": "Hungarian",
+          "set": {
+            "hawx/language": "\"hu\""
+          }
+        },
+        {
+          "label": "Romanian",
+          "set": {
+            "hawx/language": "\"ro\""
+          }
+        },
+        {
+          "label": "Greek",
+          "set": {
+            "hawx/language": "\"el\""
+          }
+        },
+        {
+          "label": "Hebrew",
+          "set": {
+            "hawx/language": "\"he\""
+          }
+        },
+        {
+          "label": "Persian",
+          "set": {
+            "hawx/language": "\"fa\""
+          }
+        },
+        {
+          "label": "Bengali",
+          "set": {
+            "hawx/language": "\"bn\""
+          }
+        },
+        {
+          "label": "Malay",
+          "set": {
+            "hawx/language": "\"ms\""
+          }
+        },
+        {
+          "label": "Filipino",
+          "set": {
+            "hawx/language": "\"fil\""
+          }
+        },
+        {
+          "label": "Slovak",
+          "set": {
+            "hawx/language": "\"sk\""
+          }
+        },
+        {
+          "label": "Bulgarian",
+          "set": {
+            "hawx/language": "\"bg\""
+          }
+        },
+        {
+          "label": "Croatian",
+          "set": {
+            "hawx/language": "\"hr\""
+          }
+        },
+        {
+          "label": "Serbian",
+          "set": {
+            "hawx/language": "\"sr\""
+          }
+        },
+        {
+          "label": "Urdu",
+          "set": {
+            "hawx/language": "\"ur\""
+          }
+        },
+        {
+          "label": "Tamil",
+          "set": {
+            "hawx/language": "\"ta\""
+          }
+        },
+        {
+          "label": "Lithuanian",
+          "set": {
+            "hawx/language": "\"lt\""
+          }
+        },
+        {
+          "label": "Latvian",
+          "set": {
+            "hawx/language": "\"lv\""
+          }
+        },
+        {
+          "label": "Estonian",
+          "set": {
+            "hawx/language": "\"et\""
+          }
+        },
+        {
+          "label": "Slovenian",
+          "set": {
+            "hawx/language": "\"sl\""
+          }
+        },
+        {
+          "label": "Catalan",
+          "set": {
+            "hawx/language": "\"ca\""
+          }
+        },
+        {
+          "label": "Icelandic",
+          "set": {
+            "hawx/language": "\"is\""
+          }
+        },
+        {
+          "label": "Marathi",
+          "set": {
+            "hawx/language": "\"mr\""
+          }
+        },
+        {
+          "label": "Afrikaans",
+          "set": {
+            "hawx/language": "\"af\""
+          }
+        },
+        {
+          "label": "Telugu",
+          "set": {
+            "hawx/language": "\"te\""
+          }
+        },
+        {
+          "label": "Punjabi",
+          "set": {
+            "hawx/language": "\"pa\""
+          }
+        },
+        {
+          "label": "Gujarati",
+          "set": {
+            "hawx/language": "\"gu\""
+          }
+        },
+        {
+          "label": "Kannada",
+          "set": {
+            "hawx/language": "\"kn\""
+          }
+        },
+        {
+          "label": "Malayalam",
+          "set": {
+            "hawx/language": "\"ml\""
+          }
+        },
+        {
+          "label": "Swahili",
+          "set": {
+            "hawx/language": "\"sw\""
+          }
+        },
+        {
+          "label": "Amharic",
+          "set": {
+            "hawx/language": "\"am\""
+          }
+        },
+        {
+          "label": "Hausa",
+          "set": {
+            "hawx/language": "\"ha\""
+          }
+        },
+        {
+          "label": "Burmese",
+          "set": {
+            "hawx/language": "\"my\""
+          }
+        },
+        {
+          "label": "Khmer",
+          "set": {
+            "hawx/language": "\"km\""
+          }
+        },
+        {
+          "label": "Javanese",
+          "set": {
+            "hawx/language": "\"jv\""
+          }
+        },
+        {
+          "label": "Pashto",
+          "set": {
+            "hawx/language": "\"ps\""
+          }
+        },
+        {
+          "label": "Uzbek",
+          "set": {
+            "hawx/language": "\"uz\""
+          }
+        }
+      ],
+      "defaults": {
+        "hawx/language": "\"system\""
+      }
+    },
+    {
       "id": "window_mode",
       "label": "Window mode",
       "group": "Display",
       "choices": [
         {
-          "label": "Windowed",
+          "label": "Fullscreen",
           "set": {
-            "ui/fullscreen": "false"
+            "ui/fullscreen": "true",
+            "ui/fullscreen_exclusive": "true"
           }
         },
         {
-          "label": "Fullscreen",
+          "label": "Borderless",
           "set": {
-            "ui/fullscreen": "true"
+            "ui/fullscreen": "true",
+            "ui/fullscreen_exclusive": "false"
+          }
+        },
+        {
+          "label": "Windowed",
+          "set": {
+            "ui/fullscreen": "false",
+            "ui/fullscreen_exclusive": "false"
           }
         }
       ],
       "defaults": {
-        "ui/fullscreen": "true"
+        "ui/fullscreen": "true",
+        "ui/fullscreen_exclusive": "false"
+      }
+    },
+    {
+      "id": "monitor",
+      "label": "Monitor",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Default",
+          "set": {
+            "ui/monitor": "0"
+          }
+        },
+        {
+          "label": "1",
+          "set": {
+            "ui/monitor": "1"
+          }
+        },
+        {
+          "label": "2",
+          "set": {
+            "ui/monitor": "2"
+          }
+        },
+        {
+          "label": "3",
+          "set": {
+            "ui/monitor": "3"
+          }
+        },
+        {
+          "label": "4",
+          "set": {
+            "ui/monitor": "4"
+          }
+        }
+      ],
+      "defaults": {
+        "ui/monitor": "0"
+      }
+    },
+    {
+      "id": "skip_intro",
+      "label": "Skip Intro Videos",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hawx/skip_intro": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hawx/skip_intro": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx/skip_intro": "false"
+      },
+      "help": "Takes effect the next time the game starts."
+    },
+    {
+      "id": "vsync",
+      "label": "VSync",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "gpu/vsync": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "gpu/vsync": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "gpu/vsync": "true"
       }
     },
     {
@@ -195,28 +684,6 @@
       "help": "The game was made for 720p and scales in whole steps. Restart to apply."
     },
     {
-      "id": "renderer",
-      "label": "Renderer",
-      "group": "Graphics",
-      "choices": [
-        {
-          "label": "DirectX 12",
-          "set": {
-            "gpu/driver": "\"d3d12\""
-          }
-        },
-        {
-          "label": "Vulkan",
-          "set": {
-            "gpu/driver": "\"vulkan\""
-          }
-        }
-      ],
-      "defaults": {
-        "gpu/driver": "\"d3d12\""
-      }
-    },
-    {
       "id": "frame_rate",
       "label": "Frame rate",
       "group": "Graphics",
@@ -239,25 +706,25 @@
       }
     },
     {
-      "id": "vsync",
-      "label": "VSync",
-      "group": "Display",
+      "id": "fxaa",
+      "label": "FXAA",
+      "group": "Graphics",
       "choices": [
         {
           "label": "Off",
           "set": {
-            "gpu/vsync": "false"
+            "gpu.xenos/swap_post_effect": "\"none\""
           }
         },
         {
-          "label": "On",
+          "label": "Standard",
           "set": {
-            "gpu/vsync": "true"
+            "gpu.xenos/swap_post_effect": "\"fxaa\""
           }
         }
       ],
       "defaults": {
-        "gpu/vsync": "true"
+        "gpu.xenos/swap_post_effect": "\"none\""
       }
     },
     {
@@ -301,25 +768,91 @@
       }
     },
     {
-      "id": "fxaa",
-      "label": "FXAA",
+      "id": "renderer",
+      "label": "Renderer",
       "group": "Graphics",
       "choices": [
         {
-          "label": "Off",
+          "label": "DirectX 12",
           "set": {
-            "gpu.xenos/swap_post_effect": "\"none\""
+            "gpu/driver": "\"d3d12\""
           }
         },
         {
-          "label": "Standard",
+          "label": "Vulkan",
           "set": {
-            "gpu.xenos/swap_post_effect": "\"fxaa\""
+            "gpu/driver": "\"vulkan\""
           }
         }
       ],
       "defaults": {
-        "gpu.xenos/swap_post_effect": "\"none\""
+        "gpu/driver": "\"d3d12\""
+      }
+    },
+    {
+      "id": "show_fps",
+      "label": "FPS counter",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hawx.hud/show_fps": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hawx.hud/show_fps": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx.hud/show_fps": "true"
+      }
+    },
+    {
+      "id": "show_clock",
+      "label": "Show Clock",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "hawx.hud/show_clock": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "hawx.hud/show_clock": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "hawx.hud/show_clock": "true"
+      }
+    },
+    {
+      "id": "hide_notifications",
+      "label": "Hide Notifications",
+      "group": "Privacy",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "rexliveless/streamer_mode": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "rexliveless/streamer_mode": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "rexliveless/streamer_mode": "false"
       }
     },
     {
@@ -364,50 +897,6 @@
       ],
       "defaults": {
         "hid/vibration": "true"
-      }
-    },
-    {
-      "id": "show_clock",
-      "label": "Show Clock",
-      "group": "Display",
-      "choices": [
-        {
-          "label": "Off",
-          "set": {
-            "hawx.hud/show_clock": "false"
-          }
-        },
-        {
-          "label": "On",
-          "set": {
-            "hawx.hud/show_clock": "true"
-          }
-        }
-      ],
-      "defaults": {
-        "hawx.hud/show_clock": "true"
-      }
-    },
-    {
-      "id": "show_fps",
-      "label": "FPS counter",
-      "group": "Display",
-      "choices": [
-        {
-          "label": "Off",
-          "set": {
-            "hawx.hud/show_fps": "false"
-          }
-        },
-        {
-          "label": "On",
-          "set": {
-            "hawx.hud/show_fps": "true"
-          }
-        }
-      ],
-      "defaults": {
-        "hawx.hud/show_fps": "true"
       }
     }
   ]

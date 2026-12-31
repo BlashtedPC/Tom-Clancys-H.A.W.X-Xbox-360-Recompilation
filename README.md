@@ -20,7 +20,7 @@
 - Compare scores with friends and see where you rank on the worldwide leaderboards through RexLiveless and RecompLauncher integration.
 - Revisit players from your online matches under **Social → Recent Players**. Open **Games & Apps → Progression** to see your online level, match record, and achievement progress.
 - Unlock the original H.A.W.X achievements through RexLiveless and RecompLauncher.
-- **Streamer Mode** hides private messages, invites, and lobby details. The **OBS overlay** shows public match information only.
+- **Hide Notifications** hides message, invite, and friend request pop-ups while you play.
 - **Discord Rich Presence** lets you show when you’re in the menus, in an online lobby, flying a mission, or in a dogfight.
 - Take on optional rotating challenges **Friday, Saturday, and Sunday, from 6 p.m. to midnight local time**. Check the main menu to see what’s live.
 - Progress from level 1 to 100 and show off your level next to your name in lobbies. This is separate from the original game’s own experience and aircraft unlocks.
@@ -44,7 +44,7 @@
 - **Wii Remote and Nunchuk**, **GameCube and WaveBird**, **Xbox Adaptive Controller**, and **PlayStation Access controller** support, with matching button prompts.
 - **VR virtual screen:** Play H.A.W.X on an optional virtual screen with supported headsets.
 - Choose the Guide’s language under **Game Settings → Display → Language**, or follow your system language. The game’s own text uses it in English, French, German, Italian and Spanish, and stays in English otherwise.
-- Fine-tune the picture with full-screen or windowed mode, DirectX 12 or Vulkan rendering, FXAA, anisotropic filtering, VSync, variable refresh rate, 60 FPS gameplay, and render resolutions up to 8K.
+- Fine-tune the picture with fullscreen, borderless, or windowed mode, a choice of monitor, **Skip Intro Videos**, DirectX 12 or Vulkan rendering, FXAA, anisotropic filtering, VSync, 60 FPS gameplay, and render resolutions up to 8K.
 - Enable **HDR output** in **Graphics** on a compatible display, with adjustable HDR reference white and SDR fallback.
 - Color-vision options include settings for deuteranopia, protanopia, and tritanopia, along with mono audio and high contrast modes.
 
@@ -105,7 +105,7 @@ These packs are optional and aren’t included with the recompilation. If you ha
 <h1 align="center">Recommended Installation via RecompLauncher</h1>
 
 <p align="center">
-Once released, search for <strong>Tom Clancy’s H.A.W.X (Xbox 360)</strong> in the RecompLauncher catalog. Select <strong>Install → Easy Setup</strong>, then choose your Xbox 360 H.A.W.X (<code>.iso</code>) or (<code>.svod</code>) and Title Update #1. Setup reuses compatible build tools already installed and can download missing tools as needed. The first build may take a couple minutes.
+Once released, search for <strong>Tom Clancy’s H.A.W.X (Xbox 360)</strong> in the RecompLauncher catalog. Select <strong>Install → Easy Setup</strong>, then choose your Xbox 360 H.A.W.X (<code>.iso</code>) or (<code>.svod</code>) and Title Update #1. Setup reuses compatible build tools already installed and installs any that are missing after you accept Microsoft’s license terms, so you don’t need to add tools by hand. The first build may take a couple minutes.
 </p>
 
 -------------------
@@ -113,7 +113,7 @@ Once released, search for <strong>Tom Clancy’s H.A.W.X (Xbox 360)</strong> in 
 <p align="center"><strong>Standalone Installation for Windows:</strong></p>
 
 <p align="center">
-Once released, download and extract the Windows ZIP from Releases. Double-click <code>Start HAWX.cmd</code>, then select your Xbox 360 H.A.W.X (<code>.iso</code>) or (<code>.svod</code>) and Title Update #1. Review any prompts to install missing build tools. After setup, launch the game from the desktop shortcut or by running <code>Start HAWX.cmd</code> again.
+Once released, download and extract the Windows ZIP from Releases. Double-click <code>Start HAWX.cmd</code>, then select your Xbox 360 H.A.W.X (<code>.iso</code>) or (<code>.svod</code>) and Title Update #1. If build tools are missing, Setup asks to install them; you don’t need to add them by hand. After setup, launch the game from the desktop shortcut or by running <code>Start HAWX.cmd</code> again.
 </p>
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
