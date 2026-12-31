@@ -1,4 +1,4 @@
-#include <filesystem>
+﻿#include <filesystem>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -31,7 +31,7 @@ rexglue_guide::Config MakeConfig(const std::filesystem::path& data_root,
   config.show_setting = [](std::string_view name) {
     for (const std::string_view shown :
          {"ui.fullscreen", "ui.resolution", "hawx.render_resolution", "hawx.frame_rate", "gpu.vsync", 
-           "gpu.xenos.anisotropic_override",
+           "gpu.anisotropic_override",
           "gpu.xenos.present_letterbox", "gpu.xenos.swap_post_effect", "hid.vibration", "hid.left_stick_deadzone",
           "hid.right_stick_deadzone", "hid.mnk_mode", "hid.mnk_sensitivity"}) {
       if (name == shown) return true;
