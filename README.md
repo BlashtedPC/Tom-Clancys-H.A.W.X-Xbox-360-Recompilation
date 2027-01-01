@@ -21,11 +21,14 @@
 - Revisit players from your online matches under **Social → Recent Players**. Open **Games & Apps → Progression** to see your online level, match record, and achievement progress.
 - Unlock the original H.A.W.X achievements through RexLiveless and RecompLauncher.
 - **Hide Notifications** hides message, invite, and friend request pop-ups while you play.
+- **In-game voice chat**: clear 48 kHz voice (Opus), echo cancellation, noise suppression and automatic volume, with a speaker icon on whoever is talking. Push-to-talk or Open Microphone, friends-only, volume and per-player mute.
+- **Cross-game invites**: accept an invite from another RexLiveless recompilation you have installed and jump straight into that game.
+- **Player profiles**: **Invite to Game** and **Invite to Party**, **Compare Achievements** side by side, and your own **Gamer Zone**. **View Friends** is on each card too, though RexLiveless cannot list another player's friends yet, and party chat is not supported yet.
 - **Discord Rich Presence** lets you show when you’re in the menus, in an online lobby, flying a mission, or in a dogfight.
 - Take on optional rotating challenges **Friday, Saturday, and Sunday, from 6 p.m. to midnight local time**. Check the main menu to see what’s live.
 - Progress from level 1 to 100 and show off your level next to your name in lobbies. This is separate from the original game’s own experience and aircraft unlocks.
 - Reach level 100 to automatically advance to the next Prestige and start back at level 1 without losing any unlocks. Reach level 100 at Prestige 10 to earn **Master Prestige**.
-- Keep a daily play streak to unlock more cosmetics. Seasonal challenges run all week, holiday cosmetics rotate throughout the year, and you can optionally display a country flag next to your name in lobbies. Play before **March 1, 2027** to earn a special **Founder’s paint scheme and nameplate**. Rewards are cosmetic and never equip automatically.
+- Keep a daily play streak to unlock more cosmetics. Seasonal challenges run all week, holiday cosmetics rotate throughout the year, and you can optionally display a country flag next to your name in lobbies. Play before **March 1, 2027** to earn a special **Founder’s paint scheme and nameplate**. Rewards are cosmetic and never equip automatically. In the flag list the United States, Canada and the United Kingdom come first, and you can search by country.
 
 <h2 align="center">DLC, Cosmetics, Custom Music, and Mod Support</h2>
 
