@@ -12,7 +12,7 @@
 
 ---
 
-<h2 align="center">RexLiveless, Multiplayer, Leaderboards, Achievements, Progression, and Challenges</h2>
+<h2 align="center">RexLiveless, Multiplayer, Voice Chat, Leaderboards, Achievements, Progression, and Challenges</h2>
 
 - The **RexLiveless Guide** brings back customizable profiles and gamerpics, friends lists, messaging, notifications, game invites, auto sign-in, and customizable Guide themes. Open **Friends** and **Achievements** directly from H.A.W.X’s menus or via the Guide. Press the tilde key (`~`) or your controller’s **Guide** button to open the **RexLiveless Guide**. You can change the keyboard shortcut in **Keyboard & Mouse → RexLiveless Guide**.
 - New in the Guide: your gamertag on a gold line with your years on RexLiveless and a five-star rating beneath it (feedback ratings are **not supported yet**), plus **Party** (**not supported yet**), **Social → Clubs** (**not supported yet**), and **Send Feedback** (**not supported yet**) and **Report Player** (**not supported yet**) on another player’s gamercard.
